@@ -7,7 +7,8 @@ import SiteNav from '../components/SiteNav.astro';
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import MethodLink from '../components/MethodLink.astro';
-import { todayData, seasonData, listSource, roc, price, changeWord, dirClass } from '../lib/pagedata.mjs';
+import { todayData, seasonData, listSource, roc, price, changeWord, dirClass, crop, latestDayPrice, shortDate, buyerLine } from '../lib/pagedata.mjs';
+import { CATTY_KG, fmtNum } from '../lib/unit.mjs';
 
 const t = await todayData();
 const sd = await seasonData();
@@ -19,7 +20,14 @@ const common = defaults.map((n) => crops.find((r) => r.name === n)).filter((r) =
 // GSC（2026-10-24）：「高麗菜今日價格」「今日高麗菜價查詢」兩個查詢落在這頁，排名6-9但點擊率
 // 低於同名次帶均值，答案句第一句已經是高麗菜（common[0]），標題補上同一個品項名貼近查詢字。
 const leadCrop = common[0]?.name;
-const pageTitle = `今日菜價查詢：${leadCrop ? `${leadCrop}等` : ''}蔬菜水果批發價`;
+// GSC 2026-10-09～12-01：「高麗菜今日價格」「高麗菜價格」「今日高麗菜價格」「高麗菜一斤多少錢」都落在這頁，
+// 標題放查詢原字＋價格，頁首給一段高麗菜的答案（台斤、跟上週比、台中攤價），數字取品項頁同一份 JSON。
+const leadDoc = common[0] ? await crop(common[0].slug) : null;
+const leadLd = leadDoc ? latestDayPrice(leadDoc.daily90) : null;
+const leadLine = leadDoc ? buyerLine(leadDoc, leadLd) : '';
+const pageTitle = leadLd
+  ? `今日菜價查詢：${leadCrop}今日價格每公斤 ${price(leadLd.price)} 元，蔬菜水果批發價`
+  : `今日菜價查詢：${leadCrop ? `${leadCrop}等` : ''}蔬菜水果批發價`;
 const answer = `民國 ${roc(t.lastDate)} 全國批發加權均價：`
   + common.map((r) => `${r.name} ${price(r.price)} 元/公斤`).join('、')
   + `。下表列出 ${t.groups.map((g) => `${g.label} ${g.rows.length} 項`).join('、')}的最近交易日價格與跟常年同旬比。`;
@@ -42,7 +50,7 @@ const heading = { veg: '今天蔬菜批發價多少？', fruit: '今天水果批
 ---
 <Base
   title={`${pageTitle}（民國 ${roc(t.lastDate)} 更新）— 好康`}
-  description={`今日菜價：${common.slice(0, 4).map((r) => `${r.name} ${price(r.price)} 元/公斤`).join('、')}。蔬菜、水果、肉蛋共 ${t.groups.reduce((s, g) => s + g.rows.length, 0)} 項的批發價、跟常年比與台中零售價，可搜尋品名。`}
+  description={`${leadLd ? `${leadCrop}今日價格每公斤 ${price(leadLd.price)} 元，一台斤 ${fmtNum(leadLd.price * CATTY_KG)} 元。` : ''}今日菜價：${common.slice(0, 4).map((r) => `${r.name} ${price(r.price)} 元/公斤`).join('、')}。蔬菜、水果、肉蛋共 ${t.groups.reduce((s, g) => s + g.rows.length, 0)} 項的批發價、跟常年比與台中零售價，可搜尋品名。`}
   lastDate={roc(t.lastDate)}
   bare={true}
   crumbs={crumbs}
@@ -65,6 +73,13 @@ const heading = { veg: '今天蔬菜批發價多少？', fruit: '今天水果批
       <Breadcrumbs crumbs={crumbs} />
       <h1>{pageTitle}</h1>
       <p class="answer">{answer}</p>
+      {leadLine && (
+        <p class="answer">
+          <strong>{leadCrop}今天多少錢？</strong>{shortDate(leadLd.date, t.lastDate)} 全國批發均價每公斤 {price(leadLd.price)} 元，{leadLine}
+          <a href={`/crop/${common[0].slug}/`}>{leadCrop}價格走勢與各地價差</a>
+          {sd && <> · <a href={`/season/${sd.dataMonth}/#ss-cheap`}>{sd.dataMonth} 月當季又比常年便宜的菜</a></>}
+        </p>
+      )}
       <p class="fs-meta">
         更新至民國 {roc(t.lastDate)} · <MethodLink to="today" />
         · <a href="/cheap/">跟常年比最便宜的排行</a>

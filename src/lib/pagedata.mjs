@@ -3,6 +3,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { CATTY_KG, fmtNum } from './unit.mjs';
 
 // 不能用 new URL(..., import.meta.url)：build 時這個模組會被打包搬到 dist/.prerender/chunks/，
 // 相對路徑就會指向 dist/data/page/（不存在）。一律以專案根目錄解析。
@@ -155,6 +156,45 @@ export const latestDayPrice = (daily90) => {
   const on = rows.filter((r) => r.d === d);
   const vol = on.reduce((s, r) => s + r.volume, 0);
   return { date: d, price: +(on.reduce((s, r) => s + r.price * r.volume, 0) / vol).toFixed(1), volume: Math.round(vol) };
+};
+// 「跟上週比」的上週那一天：最近交易日往前 7 天當天或更早、最多再退 6 天的最後一個交易日。
+// 與市場頁比價單（transform/emit-page.mjs 的 WOW_BACK／WOW_SLACK）同一規則，只是換成全國加權。
+// 兩天的全國到貨量都要有近 90 天每日中位數的一半以上才比：週一與休市隔天常只有一兩個市場成交
+// （2026-11 實測高麗菜、大白菜週一只有中位數的 35–47%，資料當天只進一個市場時 1–8%），拿那種日子比會報出假的「便宜 40%」。
+const SOLID_DAY = 0.5;
+export const weekAgoDayPrice = (daily90, ld) => {
+  if (!ld) return null;
+  const vol = new Map();
+  for (const r of daily90 ?? []) if (r.price > 0 && r.volume > 0) vol.set(r.d, (vol.get(r.d) ?? 0) + r.volume);
+  const vs = [...vol.values()].sort((a, b) => a - b);
+  const floor = (vs[Math.floor(vs.length / 2)] ?? 0) * SOLID_DAY;
+  if (!(ld.volume >= floor)) return null;
+  const shift = (iso, n) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+  const [hi, lo] = [shift(ld.date, -7), shift(ld.date, -13)];
+  const p = latestDayPrice((daily90 ?? []).filter((r) => r.d <= hi && r.d >= lo && vol.get(r.d) >= floor));
+  return p && { ...p, pct: +(((ld.price - p.price) / p.price) * 100).toFixed(1) };
+};
+// 買菜的人問「X 今天多少錢、一斤多少」（GSC 2026-12：「高麗菜今日價格」「高麗菜一斤多少錢」）的那一句：
+// 批發換台斤、跟上週比、台中攤價與買點。數字全部取自品項頁 JSON，算不出的部分整段不講。
+export const buyerLine = (doc, ld) => {
+  if (!ld || doc.tcType === 'N06') return '';
+  const md = (iso) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
+  const wk = weekAgoDayPrice(doc.daily90, ld);
+  const out = [`批發換算一台斤 ${fmtNum(ld.price * CATTY_KG)} 元`
+    + (!wk ? '' : Math.abs(wk.pct) < 0.5 ? `，跟上週 ${md(wk.date)} 差不多`
+      : `，比上週 ${md(wk.date)}（一台斤 ${fmtNum(wk.price * CATTY_KG)} 元）${wk.pct > 0 ? '貴' : '便宜'} ${Math.abs(wk.pct).toFixed(0)}%`)
+    + '。'];
+  const r = doc.retail;
+  const now = r?.week ?? r?.perCatty;
+  if (r && now != null) {
+    out.push(`台中公有市場攤子上${r.week != null ? '這週' : '最近'}一台斤 ${now} 元`
+      + (!r.buy ? ''
+        : r.verdict === 'cheap' ? `，已在 ${r.buy.cheap} 元以下的便宜價位`
+        : r.verdict === 'pricey' ? `，比平常的 ${r.buy.usual} 元貴，${r.buy.cheap} 元以下才算便宜`
+        : `，平常 ${r.buy.usual} 元，${r.buy.cheap} 元以下算便宜`)
+      + '。');
+  }
+  return out.join('');
 };
 // 旬標籤「2026-09 下旬」→ 給人看的「9 月下旬」；沒有標籤時講「最近一旬」
 export const xunText = (label) => (label ? `${Number(label.slice(5, 7))} 月${label.slice(8)}` : '最近一旬');

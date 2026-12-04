@@ -14,7 +14,7 @@ import { CATTY_KG, fmtNum } from '../../lib/unit.mjs';
 import { festivalFlower } from '../../lib/pagedata.mjs';
 import { cropSlugs, crop, typhoon, festival, volumePrice, cropProfile, cropVariety, marketRest, SWING_TEXT, marketGeo, marketNames, price, pct, volume, roc, dirClass, ymLabel,
          verdict, changeWord, compareWord, cattyPrice, seasonText, seasonData, latestDayPrice, shortDate, xunText,
-         seasonYoy, seasonYoyText, rankText, levelClass } from '../../lib/pagedata.mjs';
+         seasonYoy, seasonYoyText, rankText, levelClass, buyerLine } from '../../lib/pagedata.mjs';
 
 export async function getStaticPaths() {
   const slugs = await cropSlugs();
@@ -30,6 +30,8 @@ const season = seasonText(doc);
 // 標題與摘要的「{日期} 每公斤 X 元」：最近一個有成交的交易日、全國加權均價（與 /today/ 同一個數字）
 const ld = latestDayPrice(doc.daily90);
 const ldMd = ld ? shortDate(ld.date, doc.lastDate) : '';
+// 頁首第二段：一台斤多少、跟上週比、台中攤價與買點（家庭採買的查詢，2026-12-04）
+const bl = buyerLine(doc, ld);
 
 const monthly = doc.monthly.map((p) => ({ x: ymLabel(p.ym), y: p.price }));
 const years = [...new Set(doc.monthly.map((p) => p.ym.slice(0, 4)))].sort();
@@ -373,6 +375,7 @@ const crumbs = [{ name: '找食材', path: '/crop/' }, { name: doc.name, path: `
             : doc.yoy?.changePct != null ? <>最近一個月{compareWord('去年同月', doc.yoy.changePct)}。</> : ''}
         </p>
       )}
+      {bl && <p class="answer">{bl}</p>}
 
       {rankLine && <p class="answer">{rankLine}<MethodLink to="season" /></p>}
 
