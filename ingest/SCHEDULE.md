@@ -52,6 +52,10 @@ Actions 每次都是全新的機器，所以資料放在 release：
 1. tw8 每天台北 04:05 跑（約 4 分鐘），打包成 `moa-raw.tar.gz` 上傳到 `data-current`（覆蓋，跟 `current.tar.gz` 並存）。
    上傳成功後送 `gh api repos/LightChang/hokhong.tw/dispatches -f event_type=deploy` 觸發 daily.yml（2026-11-25 起；
    上傳失敗就不送，交給排程備援）。
+   白天另外補抓：台北 08:05、11:05、14:05、20:05（2026-12-04 站主同意）。農業部前一天的資料常到隔天凌晨還沒發佈完，
+   補抓用 `--if-new` 判斷：farm-trans 前天、昨天、今天任一天的列數，比上次上傳多 ≥200 列或 ≥5%，
+   才上傳並觸發；沒有新資料就略過。門檻寫在 tw8 的 `bundle.mjs`。
+   轉換這邊另有一道擋門：還沒發佈完的最近交易日先不聚合（`transform/STORAGE.md`）。
    **tw8 不執行外部 repo 的程式碼**：它用自寫的對應版，端點、檔名、存法（多頁合併成一個陣列再 gzip）、到期規則、
    tar 結構與 `moa-manifest.json` 格式照 `ingest/run.mjs --moa` 與 `ingest/moa-bundle.mjs`。tw8 也不會自動 `git pull`——
    **改了這兩支或任何農業部來源的抓法、檔名，要直接傳訊息告訴 tw8**，只改 repo 它不會知道。
