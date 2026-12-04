@@ -52,6 +52,38 @@ async function main() {
        -- 它們是「其他」收攏桶，不該聚合成一個沒有名字的作物（實測會產出 name=null 的頁面）
        AND m.plv3_key IS NOT NULL`);
 
+  // 資料還沒發佈完的最近幾天先不聚合（2026-12-04）。農業部前一天的行情常到隔天凌晨還沒齊：tw8 每天 04:05 抓到的
+  // 「前一天」列數，2026-11-25～12-04 這 10 次只有 2 次接近齊全，3 次不到 1%（11-28 3 列、11-29 9 列、12-03 16 列），
+  // 4 次只有三到七成，12-03 到當晚 21:01 也只有 1,608 列。沒擋的話，這種半天份會變成「最近交易日」，
+  // 市場頁的到貨量、今日菜價、全國均價都只算到一部分市場或品項。
+  // 判法：最近的交易日（最多 COMPLETE.maxTrim 天）裡，各「有回報的市場」的列數加總，除以這些市場各自前 8 個交易日
+  // 列數中位數的加總；比值 < COMPLETE.minRatio 就當成還沒發佈完，從尾端往前剝，遇到第一個夠齊的日子就停。
+  // 只看尾端：中間的日子不動，休市、颱風這種真的很少的日子，等下一個正常交易日進來後就照常聚合。
+  // 門檻依 2026-02～12-03 共 302 個已齊全交易日的分佈：p02 0.46、p05 0.75、中位數 0.98；
+  // 比值 < 0.6 的完整日只有春節前後、清明與四個颱風日（約 4%），這些日子當天會晚一天上站。
+  // 半天份的實例（12-03 早上 16 列 9 個市場）比值接近 0。
+  const COMPLETE = { minRatio: 0.6, maxTrim: 2, lookback: 8 };
+  const tail = await q(con, `WITH mk AS (SELECT trans_date, market_code, count(*) AS n FROM base GROUP BY 1, 2),
+      recent AS (SELECT DISTINCT trans_date FROM mk ORDER BY trans_date DESC LIMIT ${COMPLETE.maxTrim}),
+      mz AS (SELECT a.trans_date, a.n,
+               (SELECT median(b.n) FROM (SELECT n FROM mk b WHERE b.market_code = a.market_code AND b.trans_date < a.trans_date
+                                          ORDER BY b.trans_date DESC LIMIT ${COMPLETE.lookback}) b) AS typ
+             FROM mk a WHERE a.trans_date IN (SELECT trans_date FROM recent))
+    SELECT trans_date::VARCHAR AS d, sum(n)::INT AS n, count(*)::INT AS m, sum(typ)::DOUBLE AS typ
+      FROM mz WHERE typ IS NOT NULL GROUP BY 1 ORDER BY 1 DESC`);
+  const pending = [];
+  for (const t of tail) {
+    const r = t.typ > 0 ? t.n / t.typ : 1;
+    if (r >= COMPLETE.minRatio) break;
+    pending.push({ date: t.d, rows: t.n, markets: t.m, ratio: Math.round(r * 100) / 100 });
+  }
+  if (pending.length) {
+    await con.run(`DELETE FROM base WHERE trans_date IN (${pending.map((p) => `DATE '${p.date}'`).join(', ')})`);
+    console.error(`尚未發佈完、這次不聚合：${pending.map((p) => `${p.date}（${p.rows} 列／${p.markets} 個市場，約平常的 ${Math.round(p.ratio * 100)}%）`).join('、')}`);
+  } else {
+    console.error(`最近交易日齊全檢查：${tail.slice(0, 1).map((t) => `${t.d} 約平常的 ${Math.round((t.n / t.typ) * 100)}%`).join('') || '—'}`);
+  }
+
   const src = await one(con, `SELECT count(*)::VARCHAR n, count(DISTINCT plv3_key)::VARCHAR crops, count(DISTINCT market_code)::VARCHAR markets FROM base`);
   console.error(`聚合來源：${src.n} 列 / ${src.crops} 個 PLV3 作物 / ${src.markets} 個市場代號`);
 
@@ -86,7 +118,7 @@ async function main() {
       FROM base GROUP BY 1, 2, 3`,
   };
 
-  const meta = { builtAt: new Date().toISOString(), source: { rows: src.n, crops: src.crops, markets: src.markets }, tables: {} };
+  const meta = { builtAt: new Date().toISOString(), source: { rows: src.n, crops: src.crops, markets: src.markets }, pending, tables: {} };
   for (const [name, sql] of Object.entries(tables)) {
     const t0 = Date.now();
     const file = join(AGG, `${name}.parquet`);
