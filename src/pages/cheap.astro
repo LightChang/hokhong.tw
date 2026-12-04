@@ -4,10 +4,9 @@ import SiteNav from '../components/SiteNav.astro';
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import MethodLink from '../components/MethodLink.astro';
-import { cheapNow, latestTradedCrops, price, roc, tcLabel, dirClass, changeWord, cattyPrice, cropProfile, rankTag, seasonData } from '../lib/pagedata.mjs';
+import { cheapNow, latestTradedCrops, price, roc, tcLabel, dirClass, changeWord, cattyPrice, cropProfile, rankTag } from '../lib/pagedata.mjs';
 
 const c = await cheapNow();
-const sd = await seasonData();
 const food = (arr) => arr.filter((x) => x.tcType !== 'N06');
 const flower = (arr) => arr.filter((x) => x.tcType === 'N06');
 const tabs = [
@@ -128,7 +127,7 @@ const crumbs = [{ name: '這週划算', path: '/cheap/' }];
     )}
 
     <div class="screen-ft">
-      更新至民國 {roc(c.lastDate)} · <MethodLink to="lists" label="怎麼排的" /> · <a href="/today/#td-condiment">小吃店佐料行情</a>{sd && <> · <a href={`/season/${sd.dataMonth}/#ss-cheap`}>{sd.dataMonth} 月當季又比常年便宜的菜</a></>} · <a href="/typhoon/">颱風與菜價</a> · <a href="/about/">資料說明</a><FeedbackLink />
+      更新至民國 {roc(c.lastDate)} · <MethodLink to="lists" label="怎麼排的" /> · <a href="/today/#td-condiment">小吃店佐料行情</a> · <a href="/typhoon/">颱風與菜價</a> · <a href="/about/">資料說明</a><FeedbackLink />
     </div>
   </div>
 </Base>

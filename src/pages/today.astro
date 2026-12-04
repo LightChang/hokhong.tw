@@ -77,7 +77,6 @@ const heading = { veg: '今天蔬菜批發價多少？', fruit: '今天水果批
         <p class="answer">
           <strong>{leadCrop}今天多少錢？</strong>{shortDate(leadLd.date, t.lastDate)} 全國批發均價每公斤 {price(leadLd.price)} 元，{leadLine}
           <a href={`/crop/${common[0].slug}/`}>{leadCrop}價格走勢與各地價差</a>
-          {sd && <> · <a href={`/season/${sd.dataMonth}/#ss-cheap`}>{sd.dataMonth} 月當季又比常年便宜的菜</a></>}
         </p>
       )}
       <p class="fs-meta">
