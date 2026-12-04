@@ -154,7 +154,14 @@ if (coldRise.length) {
         <p class="typhoon-lead">
           <strong>{now.name}颱風</strong>（{md(now.start)}–{md(now.end)}）結束後第 <strong>{now.daysSince}</strong> 天：
           {notRecovered.length} 個品項還沒回到颱風前的價格，{recovered.length} 個已經回穩。
-          <span class="muted"> 歷次中位數 {ty.summary.medianRecoveryDays} 天回穩。</span>
+        </p>
+      )}
+      {ty?.summary && worstCrops.length > 0 && (
+        <p class="typhoon-lead">
+          <strong>颱風過後菜價多久回穩？</strong>2012 年以來 {ty.summary.typhoonsWithImpact} 次颱風，中位數 <strong>{ty.summary.medianRecoveryDays} 天</strong>回到颱風前價格，高峰比颱風前貴 {ty.summary.medianPeakPct}%。
+          漲最兇的是{worstCrops.slice(0, 4).map((c) => `${label(c)}（中位漲 ${c.medianPeakPct}%${c.medianRecoveryDays != null ? `、約 ${c.medianRecoveryDays} 天回來` : ''}）`).join('、')}；
+          {calmCrops.slice(0, 4).map((c) => label(c)).join('、')}很少受颱風影響。
+          <span class="muted">批發價：農業部農糧署農產品交易行情，資料截至民國 {roc(ty.lastDate)}。</span>
         </p>
       )}
       {cwNow ? (

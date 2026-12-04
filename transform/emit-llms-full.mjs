@@ -17,6 +17,7 @@ import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ROOT, DATA } from './_db.mjs';
 import { RETAIL_MONTH_MIN, BUY_MIN_MONTHS } from './retail-buy.mjs';
+import { TYPHOON_MIN_VOLUME, TYPHOON_MIN_SAMPLES } from '../src/lib/method.mjs';
 
 const BUY_DEAR_PCT = 75;   // 與 retail-buy.mjs 的 buyLine（第 75 百分位）一致
 
@@ -63,6 +64,15 @@ async function main() {
 
   // ── 肉蛋：跟 /meat/{slug}/ 同一份資料
   const meat = await loadJson(join(PAGE, 'meat', 'index.json'));
+
+  // ── 解釋層：颱風、寒流、休市、產季月曆、今年這一季跟去年比（跟 /typhoon/、/market/、/crop/ 同一份資料）。
+  // 缺檔就略過那一段（例如本機只跑了部分轉換），不讓整份輸出失敗。
+  const opt = async (f) => { try { return await loadJson(join(PAGE, f)); } catch { return null; } };
+  const [typhoon, coldwave, marketRest, cropProfile, seasonYoy] = await Promise.all(
+    ['typhoon.json', 'coldwave.json', 'market-rest.json', 'crop-profile.json', 'season-yoy.json'].map(opt));
+  // 解釋層用官方作物名（結球白菜），站上一律講俗名（大白菜）：用站上索引換名，對不到就用原名
+  const byKey = new Map(cropIdx.crops.map((c) => [`${c.tcType}-${c.plv3Key}`, c]));
+  const cropName = (tc, key, plv3) => byKey.get(`${tc}-${key}`)?.name ?? plv3;
 
   const lastDate = cheapNow.lastDate;
   const lines = [];
@@ -115,12 +125,24 @@ async function main() {
   lines.push('## 品項全國行情（依站上俗名排序）');
   lines.push('');
   lines.push(`每項含：批發價（蔬果元/公斤、花卉元/把）、與近三年同旬均價比、與去年同月比、`);
-  lines.push(`臺中零售實測（若有）、產地價與產地→批發→零售價格鏈（若對得起來）、當令縣市。`);
+  lines.push(`臺中零售實測（若有）、產地價與產地→批發→零售價格鏈（若對得起來）、當令縣市、`);
+  lines.push(`往年幾月最便宜／最貴（各年相對當年均價的中位數；月份每年不固定或各月差不多的品項不列）。`);
   lines.push(`資料至 ${lastDate}，各品項頁：${SITE}/crop/{slug}/。`);
   lines.push('');
   cropDetails.sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant-TW'));
-  for (const c of cropDetails) lines.push(cropLine(c));
+  for (const c of cropDetails) lines.push(cropLine(c, cropProfile?.byCrop?.[`${c.tcType}|${c.plv3Key}`]));
   lines.push('');
+
+  // ── 2b. 今年這一季跟去年比（水果，品種層） ──
+  const syRows = Object.values(seasonYoy?.items ?? {}).filter((r) => r.ready && r.status !== 'pre' && r.cur && r.prev);
+  if (syRows.length) {
+    lines.push('## 當季水果：今年這一季跟去年同一段比');
+    lines.push('');
+    lines.push(`全國批發均價（元/公斤），今年這一季從起算日到資料最近交易日，跟去年同一段日子比。資料至 ${seasonYoy.lastDate}。`);
+    lines.push('');
+    for (const r of syRows) lines.push(seasonYoyLine(r));
+    lines.push('');
+  }
 
   // ── 3. 市場榜單 ──
   lines.push('## 批發市場當旬最便宜／最貴品項');
@@ -130,6 +152,75 @@ async function main() {
   lines.push('');
   for (const m of markets) lines.push(marketLine(m));
   lines.push('');
+
+  // ── 3b. 休市日（農糧署公告） ──
+  const today = new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10);
+  const restCal = Object.entries(marketRest?.calendar ?? {})
+    .filter(([, v]) => !v.unreliable)
+    .map(([k, v]) => { const [code, tc] = k.split('|'); return { code, tc, through: v.through, next: v.closed.filter((d) => d >= today).slice(0, 6) }; })
+    .sort((a, b) => a.code.localeCompare(b.code) || a.tc.localeCompare(b.tc));
+  if (restCal.length) {
+    const TC = { N04: '蔬菜', N05: '水果', N06: '花卉' };
+    lines.push('## 批發市場休市日（農糧署公告）');
+    lines.push('');
+    lines.push(`各市場×類別接下來的休市日（${today} 起最多列 6 天），括號內為公告涵蓋到哪一天。市場頁：${SITE}/market/{slug}/。`);
+    const one = marketRest.effect?.byRunLen?.find((b) => b.runLen === '1');
+    if (one) lines.push(`往例：休市一天後復市首日，全國到貨量比平常多約 ${one.volumePct}%、價格 ${pct(one.pricePct)}（${vol(one.samples)} 個樣本）——休市後菜價通常不會漲。`);
+    lines.push('');
+    for (const r of restCal) {
+      lines.push(`- ${marketFullName(r.code, r.tc, r.code)}（代號 ${r.code}｜${TC[r.tc] ?? r.tc}）：${r.next.length ? r.next.join('、') : '公告期間內沒有休市日'}（公告至 ${r.through}）。`);
+    }
+    lines.push('');
+  }
+
+  // ── 3c. 颱風與寒流 ──
+  if (typhoon?.summary) {
+    const ts = typhoon.summary;
+    const tyCrops = Object.entries(typhoon.byCrop ?? {}).map(([key, v]) => ({ key, ...v }))
+      .filter((c) => c.medianRecoveryDays != null && c.samples >= TYPHOON_MIN_SAMPLES && (c.volumeMedian ?? 0) >= TYPHOON_MIN_VOLUME);
+    const worst = [...tyCrops].sort((a, b) => b.medianPeakPct - a.medianPeakPct).slice(0, 15);
+    const calm = [...tyCrops].sort((a, b) => a.affectedRate - b.affectedRate || a.medianPeakPct - b.medianPeakPct).slice(0, 8);
+    const nm = (c) => cropName(c.tcType, c.key, c.plv3);
+    lines.push('## 颱風過後菜價多久回穩、哪些菜會漲');
+    lines.push('');
+    lines.push(`2012 年以來 ${ts.typhoonsWithImpact} 次颱風、${ts.crops} 個作物的往例（不是預測）：中位數 ${ts.medianRecoveryDays} 天回到颱風前價格`);
+    lines.push(`（颱風前 14 天日均價的 1.1 倍以內），高峰比颱風前貴 ${ts.medianPeakPct}%。批發價資料至 ${typhoon.lastDate}。頁面：${SITE}/typhoon/。`);
+    lines.push('');
+    lines.push(`### 歷次颱風後漲最兇（日均量 ${vol(TYPHOON_MIN_VOLUME)} 公斤以上、至少 ${TYPHOON_MIN_SAMPLES} 次颱風有紀錄）`);
+    for (const c of worst) lines.push(`- ${nm(c)}：${c.samples} 次颱風裡 ${c.affectedCount} 次漲，有漲時中位漲 ${c.medianPeakPct}%、約 ${c.medianRecoveryDays} 天回來。`);
+    lines.push('');
+    lines.push(`### 很少受颱風影響：${calm.map((c) => `${nm(c)}（${c.samples} 次裡 ${c.affectedCount} 次漲）`).join('、')}。`);
+    lines.push('');
+    const now = typhoon.now;
+    if (now?.crops?.length) {
+      const notRec = now.crops.filter((r) => !r.recovered).sort((a, b) => b.pct - a.pct);
+      lines.push(`### 最近一次：${now.name}颱風（${now.start}～${now.end}）結束後第 ${now.daysSince} 天`);
+      lines.push(`日均量 ${vol(now.minVolume)} 公斤以上的 ${now.crops.length} 個品項，${notRec.length} 個還沒回到颱風前價格`
+        + (notRec.length ? `，比颱風前貴最多的是${notRec.slice(0, 8).map((r) => `${cropName(r.tcType, r.key, r.plv3)}（${pct(r.pct)}）`).join('、')}` : '') + '。');
+      lines.push('');
+    }
+  }
+  if (coldwave?.summary) {
+    const cs = coldwave.summary, cd = coldwave.definition;
+    const cwCrops = Object.entries(coldwave.byCrop ?? {}).map(([key, v]) => ({ key, ...v })).filter((c) => (c.volumeMedian ?? 0) >= TYPHOON_MIN_VOLUME);
+    const rise = cwCrops.filter((c) => c.level === 'rises').sort((a, b) => b.medianPeakPct - a.medianPeakPct).slice(0, 12);
+    const calm = cwCrops.filter((c) => c.level === 'calm').sort((a, b) => a.medianPeakPct - b.medianPeakPct).slice(0, 8);
+    const nm = (c) => cropName(c.tcType, c.key, c.plv3);
+    lines.push('## 寒流過後菜價會漲嗎');
+    lines.push('');
+    lines.push(`寒流依中央氣象署定義（臺北站最低氣溫 ${cd.coldC}℃ 以下）。2012 年以來 ${cs.events} 次寒流，漲幅已扣掉往年同時節與年前買氣的起伏（往例，不是預測）。`);
+    lines.push(`資料至 ${coldwave.lastDate}。頁面：${SITE}/typhoon/。`);
+    lines.push('');
+    if (rise.length) {
+      lines.push('### 寒流後會漲');
+      for (const c of rise) lines.push(`- ${nm(c)}：中位漲 ${c.medianPeakPct}%${c.medianRecoveryDays != null ? `、約 ${c.medianRecoveryDays} 天回來` : ''}（${c.samples} 次寒流）。`);
+      lines.push('');
+    }
+    if (calm.length) {
+      lines.push(`### 不太受寒流影響：${calm.map(nm).join('、')}。`);
+      lines.push('');
+    }
+  }
 
   // ── 4. 肉蛋 ──
   lines.push('## 毛豬、家禽與蛋');
@@ -217,16 +308,18 @@ function navDoc({ about, cropIdx, cheapNow, listSrc, lastDate }) {
 - [今日菜價查詢](${SITE}/today/)：全部可查品項最近交易日的全國批發價（元/公斤）、跟近三年同旬比、臺中零售價
 - [台灣當季蔬果表](${SITE}/season/)：1–12 月的當季水果與蔬菜（農糧署盛產表），每月一頁 \`/season/{月}/\`
 - [找食材](${SITE}/crop/)：蔬菜、水果、肉蛋、花卉的品項清單與搜尋
-- [市場](${SITE}/market/)：各批發市場現在什麼便宜、到貨量
+- [市場](${SITE}/market/)：各批發市場現在什麼便宜、到貨量、接下來哪天休市
+- [颱風、寒流後菜價](${SITE}/typhoon/)：颱風／寒流過後菜價多久回穩、哪些菜會漲（往例，不是預測）
+- [每週菜單](${SITE}/festival/)：一年 52 週，這週煮什麼、食材現在貴不貴；節日頁 \`/festival/{節日}/\`（如 ${SITE}/festival/cny/ 過年）
 - [這些數字怎麼來的](${SITE}/about/)：口徑、涵蓋範圍、已知問題的完整說明
 - [可引用全文](${SITE}/llms-full.txt)：所有達門檻品項與市場的當前數字
 
 ## 頁面型別
 
 - \`/crop/{slug}/\`：單一品項的全國行情。月均價全史、與近三年同旬比、與去年同月比、
-  各市場價差、颱風往例、產地→批發→零售價格鏈
+  往年幾月最便宜、各市場價差、颱風往例、產地→批發→零售價格鏈；當季水果另有今年這一季跟去年比
 - \`/crop/{slug}/{市場代號}/\`：單一品項在單一市場的行情，與全國均價對照
-- \`/market/{slug}/\`：單一市場的當旬最便宜／最貴品項與每日到貨量
+- \`/market/{slug}/\`：單一市場的當旬最便宜／最貴品項、每日到貨量與農糧署公告的休市日
 - \`/meat/{slug}/\`：毛豬、白肉雞、紅羽土雞、雞蛋、鴨蛋、肉鵝、番鴨
 - \`/season/{月}/\`：那個月的當季水果與蔬菜。資料所在的月份附最近交易日批發價與跟常年比，其他月份附往年同月的批發均價與一年裡最便宜的月份
 
@@ -260,7 +353,7 @@ function rankLine(it) {
     `較近三年同旬均價 ${fmt(it.baseline3y, 2)} ${pct(it.changePct)}${retail}。旬交易量 ${vol(it.volume)} ${vu}。`;
 }
 
-function cropLine(c) {
+function cropLine(c, prof) {
   const ch = c.chain;
   const retail = c.retail ? `零售 ${fmt(c.retail.perKg, 1)} 元/公斤・${fmt(c.retail.perCatty, 1)} 元/台斤（臺中實測 ${c.retail.samples} 筆／${c.retail.days} 天，涵蓋率 ${fmt((c.retail.cover ?? 0) * 100, 0)}%）` : '零售：無臺中實測';
   const chain = ch?.comparable
@@ -270,7 +363,17 @@ function cropLine(c) {
   const chg = c.change ? `較近三年同旬（${c.change.xun}）均價 ${fmt(c.change.baseline3y, 2)} ${pct(c.change.changePct)}` : '無同旬基準';
   const yoy = c.yoy ? `，較去年同月 ${pct(c.yoy.changePct)}` : '';
   const season = c.seasonal ? `；當令縣市：${(c.seasonCounties || []).join('／') || '未列'}` : '';
-  return `- ${c.name}（${c.official !== c.name ? c.official + '｜' : ''}${c.plv1}-${c.plv2}）：${latest}，${chg}${yoy}。${retail}。${chain}${season}。`;
+  const cal = prof?.calendar;
+  const month = cal?.verdict === 'clear'
+    ? `；往年最便宜 ${cal.cheapest.label}（比全年平均 ${pct(cal.cheapest.pct)}，${cal.years} 年裡 ${cal.cheapest.hit} 年落在最便宜的三個月）、最貴 ${cal.dearest.label}（${pct(cal.dearest.pct)}）`
+    : '';
+  return `- ${c.name}（${c.official !== c.name ? c.official + '｜' : ''}${c.plv1}-${c.plv2}）：${latest}，${chg}${yoy}。${retail}。${chain}${season}${month}。`;
+}
+
+function seasonYoyLine(r) {
+  const span = r.window === 'recent' ? `最近 ${r.cur.days} 個交易日（${r.cur.from}～${r.cur.to}）` : `這一季 ${r.cur.from}～${r.cur.to}`;
+  return `- ${r.name}（產季 ${r.label}）：${span}，全國批發均價 ${fmt(r.cur.price, 1)} 元/公斤，`
+    + `去年同一段 ${fmt(r.prev.price, 1)} 元/公斤（${pct(r.changePct)}）；一半的交易日落在 ${fmt(r.cur.low, 1)}–${fmt(r.cur.high, 1)} 元。${SITE}/crop/${r.slug}/`;
 }
 
 function marketLine(m) {
