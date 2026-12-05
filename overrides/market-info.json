@@ -33,6 +33,7 @@
   "241": {
    "address": "新北市三重區中正北路111號",
    "sources": [
+    { "field": "address", "url": "https://www.ntpm.com.tw/", "title": "新北市果菜運銷公司", "quote": "(02)2989-9201 (24141)新北市三重區中正北路111號" },
     { "field": "address", "url": "https://4b1q.moa.gov.tw/upload/files/web_structure/2506202/%E8%BE%B2%E7%94%A2%E5%93%81%E4%BE%9B%E6%87%89%E5%B9%B3%E8%87%BA%E8%81%AF%E7%B9%AB%E7%AA%97%E5%8F%A3.pdf", "title": "農業部", "quote": "新北市果菜運銷股份有限公司(原三重果菜市場) 新北市三重區中正北路111號" }
    ]
   },
