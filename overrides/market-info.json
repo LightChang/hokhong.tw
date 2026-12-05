@@ -4,7 +4,8 @@
   "規則：每一欄都要有官方來源（sources 記網址與原文），查不到就不放，不用新聞、部落格、地圖或商家目錄補；政府新聞稿裡年節調整前後的時刻也不拿來當平日時間（只是那一次的公告）。兩個官方來源不一致時，在 conflict 記下來，採經營單位官網與縣市政府一致的那個。",
   "produce 是果菜市場、flower 是花卉市場（同代號不同地方，見 market-names.json）。hours 依類別分（N04 蔬菜、N05 水果、N06 花卉），沒有官方寫明的類別就不給。",
   "checked 是查證日期。交易時間會變、這張表不會自己更新：之後要定期複查（官網改版或來源失效時，先拿掉該欄，不要留舊值）。",
-  "MOA PDF 指農業部「農產品供應平臺聯繫窗口」（115 年 6 月 15 日版），原文把高雄「三民區」誤植為「三名區」，本表照官網寫法。"
+  "MOA PDF 指農業部「農產品供應平臺聯繫窗口」（115 年 6 月 15 日版），原文把高雄「三民區」誤植為「三名區」，本表照官網寫法。",
+  "南投（540）、臺東（930）查不到市場官網的地址，站主 2026-12-05 同意改用經濟部公司登記的所在地，出處標「經濟部公司登記（所在地）」。宜蘭（260）、永靖（512）仍查不到門牌；西螺（648）交易時間官網連不上，維持不放。"
  ],
  "checked": "2026-12-04",
  "produce": {
@@ -69,6 +70,12 @@
     { "field": "address", "url": "https://ctrl.chcg.gov.tw/files/47_20230310132824347_%E5%BD%B0%E5%8C%96%E7%B8%A326%E9%84%89%E9%8E%AE%E5%B8%82-%E6%B0%91%E7%94%9F%E5%BF%85%E9%9C%80%E5%93%81%E9%85%8D%E5%94%AE%E7%AB%99%E4%B8%80%E8%A6%BD%E8%A1%A8_2025.pdf", "title": "彰化縣政府", "quote": "溪湖果菜公司配售站 市場 彰化縣溪湖鎮湖東里長青街22號" }
    ]
   },
+  "540": {
+   "address": "南投縣南投市平和里育樂路120號",
+   "sources": [
+    { "field": "address", "url": "https://data.gcis.nat.gov.tw/od/data/api/5F64D864-61CB-4D0D-8AD9-492047CC1EA6?$format=json&$filter=Business_Accounting_NO%20eq%2061956110&$skip=0&$top=1", "title": "經濟部公司登記（所在地）", "quote": "\"Company_Name\":\"南投果菜市場股份有限公司\"、\"Company_Location\":\"南投縣南投市平和里育樂路120號\"、\"Company_Status_Desc\":\"核准設立\"（核准變更 114/05/19；2026-12-05 tw8 以台灣 IP 查得）" }
+   ]
+  },
   "600": {
    "address": "嘉義市西區埤竹路50號",
    "sources": [
@@ -101,6 +108,12 @@
    "sources": [
     { "field": "address", "url": "http://www.ptf.org.tw/pagepub/AppContent.aspx?GP=GP06", "title": "屏東市農會果菜市場", "quote": "地址： 屏東縣屏東市和生路二段221號" },
     { "field": "hours", "url": "http://www.ptf.org.tw/pagepub/AppContent.aspx?GP=GP06", "title": "屏東市農會果菜市場", "quote": "交易時間：早上02:45 ~ 早上07:00" }
+   ]
+  },
+  "930": {
+   "address": "臺東縣臺東市濟南街61巷180號",
+   "sources": [
+    { "field": "address", "url": "https://data.gcis.nat.gov.tw/od/data/api/5F64D864-61CB-4D0D-8AD9-492047CC1EA6?$format=json&$filter=Business_Accounting_NO%20eq%2012061261&$skip=0&$top=1", "title": "經濟部公司登記（所在地）", "quote": "\"Company_Name\":\"臺東果菜市場股份有限公司\"、\"Company_Location\":\"臺東縣臺東市濟南街61巷180號\"、\"Company_Status_Desc\":\"核准設立\"（核准變更 115/01/30；2026-12-05 tw8 以台灣 IP 查得）" }
    ]
   },
   "950": {
