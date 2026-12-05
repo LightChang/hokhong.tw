@@ -773,3 +773,8 @@ div.sourceCode { font-size: var(--text-sm); }
 .mk-info .src { color: var(--text-muted); text-decoration: none; }
 .mk-info .src:hover { text-decoration: underline; }
 .mk-info .lnk { color: var(--color-link); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+
+/* 市場目錄（/today/ 與市場頁的「其他市場」）：一區一行，區名小字在前；市場名不折行 */
+.mk-dir { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3);
+  margin: 0 0 var(--space-2); font-size: var(--text-sm); }
+.mk-i { white-space: nowrap; }

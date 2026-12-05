@@ -7,7 +7,7 @@ import SiteNav from '../components/SiteNav.astro';
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import MethodLink from '../components/MethodLink.astro';
-import { todayData, seasonData, listSource, roc, price, changeWord, dirClass, crop, latestDayPrice, shortDate, buyerLine } from '../lib/pagedata.mjs';
+import { todayData, seasonData, listSource, marketDirectory, roc, price, changeWord, dirClass, crop, latestDayPrice, shortDate, buyerLine } from '../lib/pagedata.mjs';
 import { CATTY_KG, fmtNum } from '../lib/unit.mjs';
 
 const t = await todayData();
@@ -32,6 +32,8 @@ const answer = `民國 ${roc(t.lastDate)} 全國批發加權均價：`
   + common.map((r) => `${r.name} ${price(r.price)} 元/公斤`).join('、')
   + `。下表列出 ${t.groups.map((g) => `${g.label} ${g.rows.length} 項`).join('、')}的最近交易日價格與跟常年同旬比。`;
 const crumbs = [{ name: '今日菜價', path: '/today/' }];
+// 各批發市場今天的行情（pm 2026-12-05：/today/ 連到各市場頁，承接「XX 果菜市場行情」）
+const mdir = await marketDirectory();
 // 小吃店常用佐料（站主 2026-11-24 核可）：固定一組，品項與到貨量都由 transform/season-today.mjs 算好。
 // 價格、漲跌跟下方蔬菜表同一筆；多給「到貨量跟常年同旬比」。搜尋時整段收起，避免同一品項算兩次。
 const cond = t.condiments?.rows?.length ? t.condiments : null;
@@ -172,6 +174,18 @@ const heading = { veg: '今天蔬菜批發價多少？', fruit: '今天水果批
       })}
       <p class="list-empty" id="td-empty" hidden>找不到這個品項。可以到<a href="/crop/">找食材</a>用別名再找一次。</p>
     </div>
+
+    <nav class="siblings" aria-labelledby="td-mk-hd">
+      <h2 id="td-mk-hd">各批發市場今天的行情</h2>
+      {mdir.produce.map((g) => (
+        <p class="mk-dir"><span class="muted">{g.label}</span>
+          {g.items.map((m) => <span class="mk-i"><a class="inline" href={m.href}>{m.name}</a>{m.alt && <span class="muted">（<a class="inline" href={m.alt.href}>{m.alt.kind}</a>）</span>}</span>)}
+        </p>
+      ))}
+      {mdir.flower.length > 0 && (
+        <p class="mk-dir"><span class="muted">花卉</span>{mdir.flower.map((m) => <span class="mk-i"><a class="inline" href={m.href}>{m.name}</a></span>)}</p>
+      )}
+    </nav>
 
     <div class="screen-ft">
       價格為農業部農糧署農產品交易行情（蔬果）與中央畜產會行情（家禽、雞蛋）· 更新至民國 {roc(t.lastDate)} · <a href="/about/">資料說明</a><FeedbackLink />
