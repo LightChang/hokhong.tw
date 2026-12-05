@@ -318,6 +318,28 @@ export const marketNames = (code, tc, rawName) => {
   return { known: true, ...row, nav: row.nav ?? null, lat, lon };
 };
 
+// 市場頁互連（pm 2026-12-05 關鍵字補強，第一階段不動標題）：依北中南東分組的市場頁清單，
+// /today/ 與各市場頁的「其他市場」共用。蔬果市場一個市場一筆（有蔬菜頁連蔬菜、只有水果才連水果，
+// 另一頁放 alt），花卉另成一組。分區照 src/lib/region.mjs（東部只有台東、花蓮，那邊不成區，這裡要列）。
+export const marketDirectory = async () => {
+  const { REGIONS } = await import('./region.mjs');
+  const slugs = new Set(await marketSlugs());
+  const groups = [...REGIONS.map((r) => ({ label: r.label, codes: r.markets })), { label: '東部', codes: ['930', '950'] }];
+  const produce = groups.map((g) => ({
+    label: g.label,
+    items: g.codes.flatMap((code) => {
+      const veg = slugs.has(`n04-${code}`), fruit = slugs.has(`n05-${code}`);
+      if (!veg && !fruit) return [];
+      const nm = marketNames(code, veg ? 'N04' : 'N05', null);
+      return [{ code, name: nm.title, href: `/market/${veg ? 'n04' : 'n05'}-${code}/`, kind: veg ? '蔬菜' : '水果',
+        alt: veg && fruit ? { href: `/market/n05-${code}/`, kind: '水果' } : null }];
+    }),
+  })).filter((g) => g.items.length);
+  const flower = [...slugs].filter((s) => s.startsWith('n06-')).sort()
+    .map((s) => { const code = s.slice(4); return { code, name: marketNames(code, 'N06', null).title, href: `/market/${s}/` }; });
+  return { produce, flower };
+};
+
 // 只有代號、不知道類別時（/about/ 的市場清單）：果菜表優先，沒有才查花卉表
 export const marketNameByCode = (code, rawName) => {
   const row = _marketNamesTable.produce?.[code] ?? _marketNamesTable.flower?.[code];

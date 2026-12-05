@@ -7,7 +7,7 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import MethodLink from '../../components/MethodLink.astro';
 import PriceLine from '../../components/PriceLine.astro';
 import CmpStore from '../../components/CmpStore.astro';
-import { marketSlugs, cropSlugs, market, marketNames, marketInfo, cropMarketSlugs, marketRest, festivalFlower, MIX_TEXT, price, volume, roc, tcLabel, dirClass, changeWord, compareWord, levelClass, levelText, restDate, shortDate, xunText } from '../../lib/pagedata.mjs';
+import { marketSlugs, cropSlugs, market, marketNames, marketInfo, marketDirectory, cropMarketSlugs, marketRest, festivalFlower, MIX_TEXT, price, volume, roc, tcLabel, dirClass, changeWord, compareWord, levelClass, levelText, restDate, shortDate, xunText } from '../../lib/pagedata.mjs';
 
 export async function getStaticPaths() {
   const slugs = await marketSlugs();
@@ -25,6 +25,16 @@ const tc = doc.tc_type;
 // 市場基本資料（站主 2026-12-04）：地址與交易時間，只放查得到官方出處的欄位（overrides/market-info.json）
 // 出處小字：地址與時間出自同一個單位時只標一次（標在時間後面）
 const info = marketInfo(doc.code, tc);
+// 其他市場（pm 2026-12-05：市場頁互連）：同一類別（蔬果／花卉）的其他市場，自己所在的區排前面
+const mdirAll = await marketDirectory();
+const myRegion = mdirAll.produce.find((g) => g.items.some((m) => m.code === doc.code))?.label ?? null;
+const mdir = tc === 'N06'
+  ? [{ label: '花卉', items: mdirAll.flower.filter((m) => m.code !== doc.code) }]
+  // 水果頁連到其他市場的水果頁（沒有水果頁的市場才連蔬菜頁）
+  : mdirAll.produce.map((g) => ({ ...g, items: g.items.filter((m) => m.code !== doc.code)
+      .map((m) => (tc === 'N05' && m.kind !== '水果' && m.alt ? { ...m, href: m.alt.href } : m)) }))
+      .filter((g) => g.items.length)
+      .sort((a, b) => (a.label === myRegion ? -1 : b.label === myRegion ? 1 : 0));
 // 單位照來源：果菜市場元/公斤、公斤；花卉市場元/把、把（切花以把成交，src/lib/unit.mjs）
 const tu = tcUnit(tc);
 // 畫面上的問句標題用「台東果菜市場」而不是只寫地名「台東」
@@ -469,6 +479,18 @@ const crumbs = [{ name: '市場', path: '/market/' }, { name: gm.fullName ?? nam
             <li><a href={`/crop/${c.cropSlug}/${doc.code}/`}>{c.name}</a></li>
           ))}
         </ul>
+      </nav>
+    )}
+
+    {mdir.some((g) => g.items.length) && (
+      <nav class="siblings" aria-labelledby="mk-other-hd">
+        <h2 id="mk-other-hd">其他{tc === 'N06' ? '花卉' : '果菜'}市場的行情</h2>
+        {mdir.filter((g) => g.items.length).map((g) => (
+          <p class="mk-dir"><span class="muted">{g.label}</span>
+            {g.items.map((m) => <span class="mk-i"><a class="inline" href={m.href}>{m.name}</a></span>)}
+          </p>
+        ))}
+        {tc !== 'N06' && <p class="mk-dir"><a class="inline" href="/today/">今日菜價：全國每樣菜今天的批發價 →</a></p>}
       </nav>
     )}
 
