@@ -156,7 +156,8 @@ code, kbd, samp { font-family: var(--font-mono); font-size: var(--text-sm); back
 /* 只有一個數值欄的清單（找食材）：兩欄就好，不留空的第三欄 */
 .rows-head.two-col, .rows.two-col a:not(.nav-btn), .rows.two-col .norow { grid-template-columns: minmax(0, 1fr) 9rem; }
 @media (max-width: 760px) {
-  .rows-head.two-col, .rows.two-col a:not(.nav-btn), .rows.two-col .norow { grid-template-columns: minmax(0, 1fr) 6rem; }
+  /* 數值欄至少 6rem、內容更長就撐開：「跟常年差不多」六個字放不進 6rem（2026-12-05 版面檢查抓到） */
+  .rows-head.two-col, .rows.two-col a:not(.nav-btn), .rows.two-col .norow { grid-template-columns: minmax(0, 1fr) minmax(6rem, auto); }
 }
 /* hide-sm 的相反：只在窄螢幕出現，用來把被藏掉的欄位補進副標 */
 .only-sm { display: none; }
@@ -601,8 +602,10 @@ div.sourceCode { font-size: var(--text-sm); }
   flex: 1 1 auto; grid-template-columns: minmax(0, 1fr) 7rem;
   align-items: center; padding-block: 0.45rem;
 }
-/* 品名和「改買 X／零售價」同一行，省掉一半列高 */
-.rows.editable .sub { display: inline; margin-top: 0; margin-left: 0.5rem; white-space: nowrap; }
+/* 品名和「改買 X／零售價」同一行，省掉一半列高。
+   不能 nowrap：小字會接上「比上次貴」「颱風後還比颱風前貴 X%」「非產季」等標籤，長了就蓋到右欄的價格
+   （2026-12-05 站主截圖），讓它在自己那一欄裡折行。 */
+.rows.editable .sub { display: inline; margin-top: 0; margin-left: 0.5rem; white-space: normal; }
 /* 「移除」被擠成兩行很醜，寬度固定不讓它壓縮 */
 .rows.editable .list-row-del { white-space: nowrap; flex: 0 0 auto; }
 @media (max-width: 760px) {
@@ -693,7 +696,7 @@ div.sourceCode { font-size: var(--text-sm); }
 .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: var(--space-5); }
 
 @media (max-width: 760px) {
-  .rows a:not(.nav-btn), .rows .norow { grid-template-columns: minmax(0, 1fr) 6rem; }
+  .rows a:not(.nav-btn), .rows .norow { grid-template-columns: minmax(0, 1fr) minmax(6rem, auto); }
   .rows .num.hide-sm { display: none; }
   h1 { font-size: var(--text-xl); }
 }
