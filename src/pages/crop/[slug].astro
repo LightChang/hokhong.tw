@@ -14,7 +14,7 @@ import { CATTY_KG, fmtNum } from '../../lib/unit.mjs';
 import { festivalFlower } from '../../lib/pagedata.mjs';
 import { cropSlugs, crop, typhoon, festival, volumePrice, cropProfile, cropVariety, marketRest, SWING_TEXT, marketGeo, marketNames, price, pct, volume, roc, dirClass, ymLabel,
          verdict, changeWord, compareWord, cattyPrice, seasonText, seasonData, latestDayPrice, shortDate, xunText,
-         seasonYoy, seasonYoyText, rankText, levelClass, buyerLine } from '../../lib/pagedata.mjs';
+         seasonYoy, seasonYoyText, rankText, levelClass, buyerLine, cropStorage } from '../../lib/pagedata.mjs';
 
 export async function getStaticPaths() {
   const slugs = await cropSlugs();
@@ -251,6 +251,23 @@ const whyPricey = WHY_PRICEY_SLUGS.has(doc.slug) && doc.change?.changePct >= 10
       showVariety ? `不同品種之間最貴比最便宜貴 ${vr.spreadPct}%，買哪一種差很多。` : '',
     ].join('')
   : null;
+
+// 買回家怎麼保存、多久、什麼狀況要丟（站主 2026-12-05）：內容全部來自 overrides/crop-storage.json，
+// 每一句都有官方原文出處（農業部、改良場、食藥署…），查不到可靠來源的品項整段不出現。
+// 標題用買菜的人會問的句子，只問有答案的那幾題。
+const st = doc.tcType !== 'N06' ? cropStorage(doc.tcType, doc.plv3Key) : null;
+const stHasKeep = !!(st && (st.store || st.how));
+const stHeading = !st ? null
+  : stHasKeep ? `${doc.name}怎麼保存？${st.days ? '可以放多久？' : ''}${st.discard.length ? '什麼時候該丟？' : ''}`
+  : st.discard.length ? `${doc.name}什麼時候該丟？`
+  : `${doc.name}能不能吃？要注意什麼？`;
+// 出處只顯示機關名（括號裡的篇名放 title）；同一機關多篇時後面的標「另一篇」，每篇都還是連到原文
+const stSrc = (st?.sources ?? []).map((s, i, all) => {
+  const org = s.publisher.split('（')[0].trim();
+  const dup = all.slice(0, i).some((t) => t.publisher.split('（')[0].trim() === org);
+  return { url: s.url, publisher: s.publisher, label: dup ? `${org}（另一篇）` : org };
+});
+const STORE_WORD = { 冷藏: '放冰箱冷藏', 常溫陰涼: '放室溫陰涼通風處', 常溫: '放室溫', 冷凍: '冷凍' };
 
 // 看得到的問答（GROWTH.md 時間表 10/16 項）：問法用買菜的人會打的句子（GSC／自動完成實際出現的
 // 「X 一斤多少錢」「X 現在貴嗎」「X 什麼時候便宜」），答案只取本頁已顯示的數字、只給結論；
@@ -755,6 +772,30 @@ const crumbs = [{ name: '找食材', path: '/crop/' }, { name: doc.name, path: `
         ))}
       </div>
     </div>
+
+    {st && (
+      <section class="storage" id="storage" aria-labelledby="st-hd">
+        <h2 id="st-hd">{stHeading}</h2>
+        {stHasKeep && (
+          <p>
+            {st.store && <strong>{STORE_WORD[st.store] ?? st.store}{st.days ? `，${st.days}` : ''}。</strong>}
+            {!st.store && st.days && <strong>{st.days}。</strong>}
+            {st.how}
+          </p>
+        )}
+        {st.discard.length > 0 && (
+          <>
+            <p class="st-lead">出現這些狀況就丟：</p>
+            <ul class="st-dis">{st.discard.map((d) => <li>{d}</li>)}</ul>
+          </>
+        )}
+        {st.caution && <p class="st-caution"><strong>能不能吃：</strong>{st.caution}</p>}
+        <p class="note muted st-src">
+          出處：{stSrc.map((s, i) => <>{i > 0 && '、'}<a href={s.url} target="_blank" rel="noopener" title={s.publisher}>{s.label}</a></>)}
+          · <a href="/storage/">其他蔬果怎麼保存</a>
+        </p>
+      </section>
+    )}
 
     <Faq items={faq} />
 

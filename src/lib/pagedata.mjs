@@ -297,6 +297,21 @@ export const marketInfo = (code, tc) => {
   const src = (f) => row.sources?.find((s) => s.field === f) ?? null;
   return { address: row.address ?? null, hours, addressSrc: src('address'), hoursSrc: hours ? src('hours') : null, checked: _marketInfo.checked };
 };
+// 蔬果怎麼保存、多久、什麼狀況要丟：overrides/crop-storage.json，每一欄都有官方原文出處
+// （來源規則見該檔 _note）。查不到可靠來源的品項不在檔內，回 null，頁面整段不出現。
+let _storage;
+const storageTable = () => (_storage ??= (() => {
+  try { return JSON.parse(readFileSync(resolve(process.cwd(), 'overrides/crop-storage.json'), 'utf-8')); }
+  catch { return { items: {} }; }
+})());
+/** @param {string} tcType N04｜N05 @param {string} plv3Key */
+export const cropStorage = (tcType, plv3Key) => {
+  const t = storageTable();
+  const row = t.items?.[`${tcType}|${plv3Key}`];
+  return row ? { ...row, checked: t.checked } : null;
+};
+export const cropStorageAll = () => storageTable();
+
 export const marketNames = (code, tc, rawName) => {
   const flower = tc === 'N06';
   const row = (flower ? _marketNamesTable.flower : _marketNamesTable.produce)?.[code];

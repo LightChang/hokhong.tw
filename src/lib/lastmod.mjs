@@ -6,6 +6,7 @@
 //   /crop/{品項}/{市場}/     該品項在該市場最新一筆交易日
 //   /market/{slug}/          該市場該類別最新一筆到貨日
 //   /meat/{slug}/            該品項最新一筆報價日
+//   /storage/               overrides/crop-storage.json 的查證日（保存方法不隨行情變）
 // 其餘頁（首頁、榜單、清單頁、颱風、節日食材、/about/）畫面上都有「更新至民國 X」與全站數字，
 // 每次來源有新交易日內容就真的變，所以用全站最後交易日——那就是它們的內容變更日。
 //
@@ -50,6 +51,11 @@ export function pageLastmods(root = process.cwd()) {
     const v = maxOf((d.daily ?? []).map((r) => r.x));
     if (v) byPath.set(`/meat/${f.slice(0, -5)}`, cap(v));
   }
+  // /storage/ 的內容是人工查證的保存方法，不隨行情變動：用查證日（overrides/crop-storage.json 的 checked）
+  try {
+    const st = readJson(join(root, 'overrides/crop-storage.json')).checked;
+    if (st) byPath.set('/storage', cap(st));
+  } catch { /* 沒有這個檔就退回全站日期 */ }
   return { global, byPath };
 }
 

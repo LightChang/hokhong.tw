@@ -1,0 +1,95 @@
+---
+// 蔬果保存總覽（站主 2026-12-05）：買回家冷藏還是放室溫、可以放多久、出現什麼狀況就丟。
+// 內容全部來自 overrides/crop-storage.json，每一句都有官方原文出處（出處列在各品項頁），
+// 查不到可靠來源的品項不列。這頁只是把品項頁的那一段依「放哪裡」排在一起，不另寫說法。
+import FeedbackLink from '../components/FeedbackLink.astro';
+import SiteNav from '../components/SiteNav.astro';
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { cropStorageAll, siteIndex, roc } from '../lib/pagedata.mjs';
+
+const t = cropStorageAll();
+const idx = await siteIndex();
+const byKey = new Map(idx.crops.map((c) => [`${c.tcType}|${c.plv3Key}`, c]));
+
+// 名稱一律用站上的俗名；品項頁可收錄才連（noindex 頁不從入口頁導流）
+const rows = Object.entries(t.items ?? {}).map(([key, r]) => {
+  const c = byKey.get(key);
+  return { key, ...r, name: c?.name ?? r.name, href: c?.indexable ? `/crop/${c.slug}/#storage` : null, fruit: key.startsWith('N05|') };
+}).sort((a, b) => a.fruit - b.fruit || a.name.localeCompare(b.name, 'zh-Hant-TW-u-co-stroke'));
+
+const GROUPS = [
+  { id: 'fridge', store: '冷藏', label: '放冰箱', heading: '哪些蔬菜水果要放冰箱冷藏？' },
+  { id: 'cool', store: '常溫陰涼', label: '放陰涼處', heading: '哪些蔬菜水果放室溫陰涼通風處就好？' },
+  { id: 'room', store: '常溫', label: '放室溫', heading: '哪些蔬菜水果放室溫就好？' },
+  { id: 'freeze', store: '冷凍', label: '冷凍', heading: '哪些要冷凍保存？' },
+];
+const groups = GROUPS.map((g) => ({ ...g, rows: rows.filter((r) => r.store === g.store) })).filter((g) => g.rows.length);
+// 沒有保存方法、只有「什麼狀況要丟」或食安提醒的品項
+const other = rows.filter((r) => !GROUPS.some((g) => g.store === r.store));
+const cautions = rows.filter((r) => r.caution);
+
+const count = (s) => rows.filter((r) => r.store === s).length;
+const answer = `整理了 ${rows.length} 種蔬菜水果買回家怎麼保存：`
+  + groups.map((g) => `${g.rows.length} 種${g.label}`).join('、')
+  + `${other.length ? `，另有 ${other.length} 種只查到什麼狀況要丟或能不能吃` : ''}。`
+  + '每一項都出自農業部、各區農業改良場、食藥署等公開資料，原文出處列在各品項頁。';
+const crumbs = [{ name: '蔬果怎麼保存', path: '/storage/' }];
+---
+<Base
+  title="蔬果保存方法總覽：冷藏還是常溫、可以放多久、什麼狀況要丟 — 好康"
+  description={`${rows.length} 種蔬菜水果買回家怎麼保存：${count('冷藏')} 種要冷藏、${count('常溫陰涼') + count('常溫')} 種放室溫就好；可以放幾天、發霉發芽出水等什麼狀況要丟，每一項附農業部與食藥署原文出處。`}
+  bare={true}
+  crumbs={crumbs}
+  itemList={rows.filter((r) => r.href).map((r) => ({ name: `${r.name}怎麼保存`, path: r.href.replace('#storage', '') }))}
+>
+  <div class="shell screen">
+    <div class="screen-hd">
+      <a class="brand" href="/">好康 hó-khang</a>
+      <SiteNav />
+    </div>
+
+    <div>
+      <Breadcrumbs crumbs={crumbs} />
+      <h1>蔬菜水果怎麼保存</h1>
+      <p class="answer">{answer}</p>
+    </div>
+
+    <nav class="fs-jump" aria-label="本頁段落">
+      {cautions.length > 0 && <a href="#st-caution">能不能吃（{cautions.length}）</a>}
+      {groups.map((g) => <a href={`#st-${g.id}`}>{g.label}（{g.rows.length}）</a>)}
+      {other.length > 0 && <a href="#st-other">其他（{other.length}）</a>}
+    </nav>
+
+    <div class="fs-sections">
+      {cautions.length > 0 && (
+        <section class="fs-sec" id="st-caution" aria-labelledby="st-caution-hd">
+          <h2 id="st-caution-hd">發芽、黑點、長白毛還能吃嗎？哪些不能生吃？</h2>
+          <ul class="st-cau">
+            {cautions.map((r) => (
+              <li>{r.href ? <a href={r.href}>{r.name}</a> : r.name}：{r.caution}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {[...groups, ...(other.length ? [{ id: 'other', heading: '只查到什麼狀況要丟的蔬果', rows: other }] : [])].map((g) => (
+        <section class="fs-sec" id={`st-${g.id}`} aria-labelledby={`st-${g.id}-hd`}>
+          <h2 id={`st-${g.id}-hd`}>{g.heading}</h2>
+          <ul class="st-grid">
+            {g.rows.map((r) => (
+              <li class="st-i">
+                <h3>{r.href ? <a href={r.href}>{r.name}</a> : r.name}{r.days && <span class="st-days">{r.days}</span>}</h3>
+                {r.how && <p>{r.how}</p>}
+                {r.discard.length > 0 && <p class="st-out"><strong>這樣就丟：</strong>{r.discard.join('；')}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+
+    <div class="screen-ft">
+      內容查證於民國 {roc(t.checked)} · 出處列在各品項頁 · <a href="/about/">資料說明</a><FeedbackLink />
+    </div>
+  </div>
+</Base>
