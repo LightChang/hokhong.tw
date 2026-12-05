@@ -765,3 +765,8 @@ div.sourceCode { font-size: var(--text-sm); }
 .td-tools { margin-bottom: 0; }
 /* 當季蔬果總表（/season/）：月份欄連到各月頁 */
 .season-tbl th.wk a { color: var(--color-link); }
+
+/* 市場頁：地址與交易時間（出處小字、「接下來哪幾天休市」切到休市分頁） */
+.mk-info .src { color: var(--text-muted); text-decoration: none; }
+.mk-info .src:hover { text-decoration: underline; }
+.mk-info .lnk { color: var(--color-link); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }

@@ -1,0 +1,152 @@
+{
+ "_note": [
+  "市場基本資料（地址、交易時間）。站主 2026-12-04 拍板：農業部與農糧署沒有同時列地址與交易時間的市場名錄，改由各市場經營單位官網、縣市政府或公所網站、農業部文件逐一查證。",
+  "規則：每一欄都要有官方來源（sources 記網址與原文），查不到就不放，不用新聞、部落格、地圖或商家目錄補；政府新聞稿裡年節調整前後的時刻也不拿來當平日時間（只是那一次的公告）。兩個官方來源不一致時，在 conflict 記下來，採經營單位官網與縣市政府一致的那個。",
+  "produce 是果菜市場、flower 是花卉市場（同代號不同地方，見 market-names.json）。hours 依類別分（N04 蔬菜、N05 水果、N06 花卉），沒有官方寫明的類別就不給。",
+  "checked 是查證日期。交易時間會變、這張表不會自己更新：之後要定期複查（官網改版或來源失效時，先拿掉該欄，不要留舊值）。",
+  "MOA PDF 指農業部「農產品供應平臺聯繫窗口」（115 年 6 月 15 日版），原文把高雄「三民區」誤植為「三名區」，本表照官網寫法。"
+ ],
+ "checked": "2026-12-04",
+ "produce": {
+  "104": {
+   "address": "臺北市中山區民族東路336號",
+   "hours": { "N04": "蔬菜零批場週二至週日 03:00–12:00", "N05": "水果零批場週二至週日 04:00–13:00" },
+   "sources": [
+    { "field": "address", "url": "https://www.tapmc.com.tw/Pages/ContactUs.aspx", "title": "台北農產運銷公司", "quote": "總公司(第二果菜批發市場)：104台北市中山區民族東路336號" },
+    { "field": "hours", "url": "https://www.tapmc.com.tw/Pages/Market/Time", "title": "台北農產運銷公司", "quote": "平日營業時間：蔬菜零批場 周二~周日03：00~12：00 水果零批場 周二~周日04：00~13：00" }
+   ]
+  },
+  "109": {
+   "address": "臺北市萬華區萬大路533號",
+   "hours": { "N04": "蔬菜零批場週二至週日 03:00–12:00", "N05": "水果零批場週二至週日 04:00–13:00" },
+   "sources": [
+    { "field": "address", "url": "https://www.tapmc.com.tw/Pages/ContactUs.aspx", "title": "台北農產運銷公司", "quote": "第一果菜批發市場：108台北市萬華區萬大路533號" },
+    { "field": "hours", "url": "https://www.tapmc.com.tw/Pages/Market/Time", "title": "台北農產運銷公司", "quote": "平日營業時間：蔬菜零批場 周二~周日03：00~12：00 水果零批場 周二~周日04：00~13：00" }
+   ]
+  },
+  "220": {
+   "address": "新北市板橋區板城路1000號",
+   "sources": [
+    { "field": "address", "url": "https://4b1q.moa.gov.tw/upload/files/web_structure/2506202/%E8%BE%B2%E7%94%A2%E5%93%81%E4%BE%9B%E6%87%89%E5%B9%B3%E8%87%BA%E8%81%AF%E7%B9%AB%E7%AA%97%E5%8F%A3.pdf", "title": "農業部", "quote": "新北市果菜運銷股份有限公司(新板橋果菜市場) 新北市板橋區板城路1000號" }
+   ]
+  },
+  "241": {
+   "address": "新北市三重區中正北路111號",
+   "sources": [
+    { "field": "address", "url": "https://www.ntpm.com.tw/", "title": "新北市果菜運銷公司", "quote": "(02)2989-9201 (24141)新北市三重區中正北路111號" },
+    { "field": "address", "url": "https://4b1q.moa.gov.tw/upload/files/web_structure/2506202/%E8%BE%B2%E7%94%A2%E5%93%81%E4%BE%9B%E6%87%89%E5%B9%B3%E8%87%BA%E8%81%AF%E7%B9%AB%E7%AA%97%E5%8F%A3.pdf", "title": "農業部", "quote": "新北市果菜運銷股份有限公司(原三重果菜市場) 新北市三重區中正北路111號" }
+   ]
+  },
+  "338": {
+   "address": "桃園市蘆竹區文中路一段107號",
+   "sources": [
+    { "field": "address", "url": "https://4b1q.moa.gov.tw/upload/files/web_structure/2506202/%E8%BE%B2%E7%94%A2%E5%93%81%E4%BE%9B%E6%87%89%E5%B9%B3%E8%87%BA%E8%81%AF%E7%B9%AB%E7%AA%97%E5%8F%A3.pdf", "title": "農業部", "quote": "桃農綜合農產品批發市場股份有限公司 桃園市蘆竹區文中路一段107號" }
+   ]
+  },
+  "400": {
+   "address": "臺中市西屯區環中路一段2151號",
+   "conflict": "農業部 PDF 寫「臺中市西屯區中清路2段1558號」；經營單位官網頁尾與臺中市政府開放資料都寫環中路一段2151號，採後者。",
+   "sources": [
+    { "field": "address", "url": "http://tcfv.com.tw/service_items.aspx", "title": "台中果菜運銷公司", "quote": "地址： 40761 台中市西屯區環中路一段2151號" },
+    { "field": "address", "url": "https://data.gov.tw/dataset/127820", "title": "臺中市政府", "quote": "\"臺中市果菜批發市場\",\"臺中市西屯區環中路一段2151號\"" }
+   ]
+  },
+  "420": {
+   "address": "臺中市豐原區豐原大道8段369號",
+   "sources": [
+    { "field": "address", "url": "https://data.gov.tw/dataset/127820", "title": "臺中市政府", "quote": "\"豐原果菜批發市場\",\"臺中市豐原區豐原大道8段369號\"" }
+   ]
+  },
+  "423": {
+   "address": "臺中市東勢區第一橫街126號",
+   "sources": [
+    { "field": "address", "url": "https://data.gov.tw/dataset/127820", "title": "臺中市政府", "quote": "\"臺中市東勢區果菜批發市場\",\"臺中市東勢區第一橫街126號\"" }
+   ]
+  },
+  "514": {
+   "address": "彰化縣溪湖鎮湖東里長青街22號",
+   "sources": [
+    { "field": "address", "url": "https://ctrl.chcg.gov.tw/files/47_20230310132824347_%E5%BD%B0%E5%8C%96%E7%B8%A326%E9%84%89%E9%8E%AE%E5%B8%82-%E6%B0%91%E7%94%9F%E5%BF%85%E9%9C%80%E5%93%81%E9%85%8D%E5%94%AE%E7%AB%99%E4%B8%80%E8%A6%BD%E8%A1%A8_2025.pdf", "title": "彰化縣政府", "quote": "溪湖果菜公司配售站 市場 彰化縣溪湖鎮湖東里長青街22號" }
+   ]
+  },
+  "600": {
+   "address": "嘉義市西區埤竹路50號",
+   "sources": [
+    { "field": "address", "url": "https://cycfv.chiayi.gov.tw/", "title": "嘉義市果菜市場公司", "quote": "嘉義市果菜市場股份有限公司 … 地址：嘉義市西區埤竹路50號" }
+   ]
+  },
+  "648": {
+   "address": "雲林縣西螺鎮新豐里福來路38號",
+   "sources": [
+    { "field": "address", "url": "https://4b1q.moa.gov.tw/upload/files/web_structure/2506202/%E8%BE%B2%E7%94%A2%E5%93%81%E4%BE%9B%E6%87%89%E5%B9%B3%E8%87%BA%E8%81%AF%E7%B9%AB%E7%AA%97%E5%8F%A3.pdf", "title": "農業部", "quote": "西螺農產品市場股份有限公司(西螺果菜批發市場) 雲林縣西螺鎮新豐里福來路38號" }
+   ]
+  },
+  "800": {
+   "address": "高雄市三民區民族一路100號",
+   "hours": { "N04": "交易時間 03:30–11:00", "N05": "交易時間 03:30–11:00" },
+   "sources": [
+    { "field": "address", "url": "https://www.khfv.com.tw/pagepub/AppContent.aspx?GP=GP02.03", "title": "高雄果菜運銷公司", "quote": "地址：高雄市三民區民族一路100號" },
+    { "field": "hours", "url": "https://www.khfv.com.tw/pagepub/AppContent.aspx?GP=GP02.03", "title": "高雄果菜運銷公司", "quote": "交易時間：早上03:30 ~ 早上11:00" }
+   ]
+  },
+  "830": {
+   "address": "高雄市鳳山區五甲一路451號",
+   "sources": [
+    { "field": "address", "url": "http://www.fsfa.org.tw/veg-market/default.htm", "title": "鳳山區農會", "quote": "鳳山果菜市場 地址:83082高雄市鳳山區五甲一路451號" }
+   ]
+  },
+  "900": {
+   "address": "屏東縣屏東市和生路二段221號",
+   "hours": { "N04": "交易時間 02:45–07:00" },
+   "sources": [
+    { "field": "address", "url": "http://www.ptf.org.tw/pagepub/AppContent.aspx?GP=GP06", "title": "屏東市農會果菜市場", "quote": "地址： 屏東縣屏東市和生路二段221號" },
+    { "field": "hours", "url": "http://www.ptf.org.tw/pagepub/AppContent.aspx?GP=GP06", "title": "屏東市農會果菜市場", "quote": "交易時間：早上02:45 ~ 早上07:00" }
+   ]
+  },
+  "950": {
+   "address": "花蓮縣吉安鄉中央路三段403號",
+   "sources": [
+    { "field": "address", "url": "https://4b1q.moa.gov.tw/upload/files/web_structure/2506202/%E8%BE%B2%E7%94%A2%E5%93%81%E4%BE%9B%E6%87%89%E5%B9%B3%E8%87%BA%E8%81%AF%E7%B9%AB%E7%AA%97%E5%8F%A3.pdf", "title": "農業部", "quote": "花蓮蔬果運銷合作社 (花蓮市果菜批發市場) 花蓮縣吉安鄉中央路三段403號" }
+   ]
+  }
+ },
+ "flower": {
+  "105": {
+   "address": "臺北市內湖區新湖三路28號、36號",
+   "hours": { "N06": "切花凌晨 3:00 電腦拍賣，盆花展售議價；市場營業 04:00–12:00" },
+   "sources": [
+    { "field": "address", "url": "https://www.tcma.gov.taipei/News_Content.aspx?n=4E8C00BFE8664B5D&sms=69283D704CC8F75A&s=71AE5709CF2EA1C3", "title": "臺北市市場處", "quote": "地址 臺北市內湖區新湖三路28號、36號" },
+    { "field": "hours", "url": "https://www.tcma.gov.taipei/News_Content.aspx?n=4E8C00BFE8664B5D&sms=69283D704CC8F75A&s=71AE5709CF2EA1C3", "title": "臺北市市場處", "quote": "切花於凌晨3時進行電腦拍賣交易，盆花則以展售及議價交易方式為主 … 營業時間 上午4時至中午12時" }
+   ]
+  },
+  "400": {
+   "address": "臺中市南屯區永春東七路809號",
+   "sources": [
+    { "field": "address", "url": "https://www.tfmc.com.tw/", "title": "台灣區花卉運銷合作社", "quote": "地址： 台中市南屯區永春東七路809號" },
+    { "field": "address", "url": "https://data.gov.tw/dataset/127820", "title": "臺中市政府", "quote": "\"臺中市花卉批發市場\",\"臺中市南屯區永春東七路809號\"" }
+   ]
+  },
+  "514": {
+   "address": "彰化縣田尾鄉光復路二段583號",
+   "sources": [
+    { "field": "address", "url": "https://www.chcg.gov.tw/TSO/tianwei/07other/main.aspx?main_id=2738", "title": "田尾鄉公所", "quote": "地址：彰化縣田尾鄉光復路二段583號" }
+   ]
+  },
+  "700": {
+   "address": "臺南市安南區怡安路二段102號",
+   "hours": { "N06": "電腦拍賣下午 3:30 開始" },
+   "sources": [
+    { "field": "address", "url": "https://www.tainancitymarket.com.tw/location/", "title": "台南市綜合農產品批發市場", "quote": "地址 : 709台南市安南區怡安路二段102號" },
+    { "field": "hours", "url": "https://www.tainancitymarket.com.tw/market12/", "title": "台南市綜合農產品批發市場", "quote": "準備參加下午3點半開始之電腦拍賣" }
+   ]
+  },
+  "800": {
+   "address": "高雄市前鎮區翠亨南路231號",
+   "hours": { "N06": "切花拍賣下午 4:00 開始" },
+   "sources": [
+    { "field": "address", "url": "https://www.kifc.com.tw/", "title": "高雄國際花卉公司", "quote": "地址：高雄市前鎮區翠亨南路231號" },
+    { "field": "hours", "url": "https://www.kifc.com.tw/wp/wp-content/uploads/2012/07/%E5%8F%83%E8%A8%AA%E8%BE%A6%E6%B3%95.doc", "title": "高雄國際花卉公司", "quote": "本市場切花拍賣時間為下午16：00（參訪辦法，109年1月修訂）" }
+   ]
+  }
+ }
+}
