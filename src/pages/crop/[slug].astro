@@ -261,11 +261,13 @@ const stHeading = !st ? null
   : stHasKeep ? `${doc.name}怎麼保存？${st.days ? '可以放多久？' : ''}${st.discard.length ? '什麼時候該丟？' : ''}`
   : st.discard.length ? `${doc.name}什麼時候該丟？`
   : `${doc.name}能不能吃？要注意什麼？`;
-// 出處只顯示機關名（括號裡的篇名放 title）；同一機關多篇時後面的標「另一篇」，每篇都還是連到原文
+// 出處只顯示機關名（括號裡的篇名放 title）；同一機關多篇時後面的標「另一篇」，每篇都還是連到原文。
+// 台灣查不到才用的國外政府／大學資料標「國外資料」（merge 時 publisher 已帶「（國外政府）」等字樣）
 const stSrc = (st?.sources ?? []).map((s, i, all) => {
   const org = s.publisher.split('（')[0].trim();
   const dup = all.slice(0, i).some((t) => t.publisher.split('（')[0].trim() === org);
-  return { url: s.url, publisher: s.publisher, label: dup ? `${org}（另一篇）` : org };
+  const foreign = /國外|美國|^[A-Za-z]/.test(s.publisher) ? '（國外資料）' : '';
+  return { url: s.url, publisher: s.publisher, label: dup ? `${org}（另一篇）` : `${org}${foreign}` };
 });
 const STORE_WORD = { 冷藏: '放冰箱冷藏', 常溫陰涼: '放室溫陰涼通風處', 常溫: '放室溫', 冷凍: '冷凍' };
 
