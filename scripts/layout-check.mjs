@@ -14,6 +14,11 @@
 //   CHROMIUM_PATH=/path/to/chrome-headless-shell        （預設用 playwright 自帶的）
 // 2026-09-28 起因：市場清單的「導航」鈕吃到 .rows a 的 grid＋負邊距，手機凸出列外並壓到「N 天」。
 // 同日清單改成 <table>，「所在列」一併量 <tr>。
+// 2026-12-05 起因：首頁「我的買菜清單」的小字（比上次貴、颱風後還比颱風前貴…）在桌機 nowrap，
+// 蓋到右欄的價格與買點。那個分頁要回訪者（hk.own）才會預設打開、「比上次」要上一版資料才會出現，
+// 原本只量預設狀態所以沒抓到。現在多量兩件事：
+//   4. 列（li > a 的 grid／flex）裡每一欄的文字不得超出該欄（蓋到隔壁欄）
+//   5. 首頁另外用「回訪者」狀態量一次：清單分頁打開、地區中部、每項都有「比上次」
 
 import { createServer } from 'node:http';
 import { readFile, readdir, stat } from 'node:fs/promises';
@@ -51,7 +56,8 @@ async function firstIndexable(dir, depth) {
   return walk(root, depth);
 }
 
-const pages = ['/', '/market/', '/cheap/', '/crop/', '/meat/', '/typhoon/', '/about/', '/festival/', '/today/', '/season/', '/season/1/'];
+// '/#list' 是首頁的回訪者狀態（見下方 prepList），不是真的錨點
+const pages = ['/', '/#list', '/market/', '/cheap/', '/crop/', '/meat/', '/typhoon/', '/about/', '/festival/', '/today/', '/season/', '/season/1/'];
 if (!args.base) {
   for (const [dir, depth] of [['market', 1], ['crop', 1], ['crop', 2], ['meat', 1], ['festival', 1]]) {
     const p = await firstIndexable(dir, depth);
@@ -81,13 +87,30 @@ const pwPath = process.env.PLAYWRIGHT_MODULE;
 const { chromium } = await import(pwPath ? pathToFileURL(join(pwPath, 'index.mjs')).href : 'playwright');
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 
+// 首頁的回訪者狀態：自己動過清單（清單分頁預設打開）、地區選中部（有台中攤價與買點），
+// 再造一份「上一版資料看到的價」讓每一項都出現「比上次貴／便宜」——最長的那種列。
+async function prepList(pg) {
+  await pg.goto(base + '/', { waitUntil: 'load' });
+  await pg.evaluate(() => { localStorage.setItem('hk.own', '1'); localStorage.setItem('hk-region', 'central'); });
+  await pg.reload({ waitUntil: 'load' });
+  await pg.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('hk.seen') || '{}');
+    const p = {};
+    for (const [k, [kg, src]] of Object.entries(s.snap?.p ?? {})) p[k] = [kg * 0.8, src];
+    localStorage.setItem('hk.seen', JSON.stringify({ snap: { d: '2000-01-01', p } }));
+  });
+  await pg.reload({ waitUntil: 'load' });
+  await pg.evaluate(() => { for (const k of ['hk.own', 'hk-region', 'hk.seen']) localStorage.removeItem(k); });
+}
+
 let fails = 0;
 try {
   for (const [w, h] of VIEWPORTS) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h } });
     const pg = await ctx.newPage();
     for (const path of pages) {
-      await pg.goto(base + path, { waitUntil: 'load' });
+      if (path === '/#list') await prepList(pg);
+      else await pg.goto(base + path, { waitUntil: 'load' });
       const r = await pg.evaluate((CONTROLS) => {
         const de = document.documentElement;
         const vw = de.clientWidth;
@@ -115,11 +138,27 @@ try {
             }
           }
         }
+        // 4. 列裡每一欄的文字不得超出該欄（右緣超過欄寬就是蓋到隔壁欄）
+        for (const row of document.querySelectorAll('li > a, .rows a')) {
+          const st = getComputedStyle(row);
+          if (!/grid|flex/.test(st.display) || !row.getBoundingClientRect().width) continue;
+          for (const cell of row.children) {
+            const cr = cell.getBoundingClientRect();
+            if (!cr.width) continue;
+            const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+            for (let n; (n = walker.nextNode());) {
+              if (!n.textContent.trim()) continue;
+              const range = document.createRange(); range.selectNodeContents(n);
+              const over = [...range.getClientRects()].some((tr) => tr.width && (tr.right > cr.right + 1 || tr.left < cr.left - 1));
+              if (over) { problems.push(`文字超出欄位「${n.textContent.trim().slice(0, 14)}」`); break; }
+            }
+          }
+        }
         return [...new Set(problems)];
       }, CONTROLS);
       if (r.length) { fails++; console.log(`✗ ${w}x${h} ${path}\n    ${r.slice(0, 5).join('\n    ')}`); }
       else console.log(`✓ ${w}x${h} ${path}`);
-      if (args.shots) await pg.screenshot({ path: `${args.shots}/${w}${path.replace(/\//g, '_')}.png` });
+      if (args.shots) await pg.screenshot({ path: `${args.shots}/${w}${path.replace(/[\/#]/g, '_')}.png` });
     }
     await ctx.close();
   }
