@@ -6212,6 +6212,396 @@
     }
    ],
    "note": "台灣食藥署、衛福部、農業部查無黴變甘蔗的原文（搜尋只出現媒體與一般食物中毒頁），改用香港政府食安中心，已標為國外政府。原文沒有點名 3-硝基丙酸，caution 只寫「霉菌毒素」。該頁一般性建議「把食物存放在陰涼乾燥的地方」是寫給所有食物的防霉原則，不是甘蔗專屬，所以 store／how 仍留空。"
+  },
+  "N04|00203106013": {
+   "name": "半天筍",
+   "category": "莖菜類",
+   "store": "冷藏",
+   "how": "保留原包裝或裝進透氣袋，放冰箱蔬果室。",
+   "days": "新鮮蔬果建議 3–7 天內吃完",
+   "discard": [
+    "發霉就整個丟掉，切掉發霉的地方也不安全（只是碰傷的話，可切掉碰傷處、盡快吃完）",
+    "聞起來有酸味、腐敗味等異味，可能已經變質"
+   ],
+   "caution": null,
+   "scope": "category",
+   "sources": [
+    {
+     "url": "https://kmweb.moa.gov.tw/theme_data.php?theme=news&id=64114&sub_theme=attention",
+     "publisher": "農業部農業試驗所（農業知識入口網轉載新聞稿）",
+     "quote": "該所建議消費者購買的新鮮蔬果，儘速在3至7天內食用完畢",
+     "supports": [
+      "days"
+     ]
+    },
+    {
+     "url": "https://www.fda.gov.tw/tc/PublishOtherEpaperContent.aspx?id=1574&tid=5264",
+     "publisher": "衛生福利部食品藥物管理署（藥物食品安全週報）",
+     "quote": "蔬菜水果則可保留原包裝或放入透氣袋後，置於蔬果室保存 … 若發現食品出現異常氣味，如酸味、腐敗或金屬味，則可能已經變質。",
+     "supports": [
+      "store",
+      "how",
+      "discard"
+     ]
+    },
+    {
+     "url": "https://www.mohw.gov.tw/cp-4633-52581-1.html",
+     "publisher": "衛生福利部（食藥署新聞：梅雨季來臨，3撇步防食品發霉）",
+     "quote": "如果有發霉或逾期的食材，應丟棄不再食用。 … 發霉的食品可能會產生有害人體健康的真菌毒素，加熱烹調或切除發霉部位，都無法確保完全去除真菌毒素。",
+     "supports": [
+      "discard"
+     ]
+    },
+    {
+     "url": "https://kmweb.moa.gov.tw/subject/subject.php?id=48976",
+     "publisher": "農業知識入口網 農產品採後處理及冷鏈主題館",
+     "quote": "這類果實只要將撞傷部分切除，並且盡速食用完畢，是沒問題的。 … 微生物分布範圍可能不僅侷限於肉眼可見的腐爛部位，所以即使切除腐爛部位，其餘部位也有遭受汙染的風險，不建議食用喔！",
+     "supports": [
+      "discard"
+     ]
+    }
+   ],
+   "note": "查無本品項專屬的台灣官方家用保存說法（兩輪查證，見 previousNote）。站主 2026-12-05 同意以類推補上：套用食藥署「蔬菜水果放透氣袋置蔬果室」與農試所「新鮮蔬果 3–7 天內吃完」的通則，discard 為發霉與異味通則。"
+  },
+  "N04|00203029024": {
+   "name": "晚香玉筍",
+   "category": "莖菜類",
+   "store": "冷藏",
+   "how": "保留原包裝或裝進透氣袋，放冰箱蔬果室。",
+   "days": "新鮮蔬果建議 3–7 天內吃完",
+   "discard": [
+    "發霉就整個丟掉，切掉發霉的地方也不安全（只是碰傷的話，可切掉碰傷處、盡快吃完）",
+    "聞起來有酸味、腐敗味等異味，可能已經變質"
+   ],
+   "caution": null,
+   "scope": "category",
+   "sources": [
+    {
+     "url": "https://kmweb.moa.gov.tw/theme_data.php?theme=news&id=64114&sub_theme=attention",
+     "publisher": "農業部農業試驗所（農業知識入口網轉載新聞稿）",
+     "quote": "該所建議消費者購買的新鮮蔬果，儘速在3至7天內食用完畢",
+     "supports": [
+      "days"
+     ]
+    },
+    {
+     "url": "https://www.fda.gov.tw/tc/PublishOtherEpaperContent.aspx?id=1574&tid=5264",
+     "publisher": "衛生福利部食品藥物管理署（藥物食品安全週報）",
+     "quote": "蔬菜水果則可保留原包裝或放入透氣袋後，置於蔬果室保存 … 若發現食品出現異常氣味，如酸味、腐敗或金屬味，則可能已經變質。",
+     "supports": [
+      "store",
+      "how",
+      "discard"
+     ]
+    },
+    {
+     "url": "https://www.mohw.gov.tw/cp-4633-52581-1.html",
+     "publisher": "衛生福利部（食藥署新聞：梅雨季來臨，3撇步防食品發霉）",
+     "quote": "如果有發霉或逾期的食材，應丟棄不再食用。 … 發霉的食品可能會產生有害人體健康的真菌毒素，加熱烹調或切除發霉部位，都無法確保完全去除真菌毒素。",
+     "supports": [
+      "discard"
+     ]
+    },
+    {
+     "url": "https://kmweb.moa.gov.tw/subject/subject.php?id=48976",
+     "publisher": "農業知識入口網 農產品採後處理及冷鏈主題館",
+     "quote": "這類果實只要將撞傷部分切除，並且盡速食用完畢，是沒問題的。 … 微生物分布範圍可能不僅侷限於肉眼可見的腐爛部位，所以即使切除腐爛部位，其餘部位也有遭受汙染的風險，不建議食用喔！",
+     "supports": [
+      "discard"
+     ]
+    }
+   ],
+   "note": "查無本品項專屬的台灣官方家用保存說法（兩輪查證，見 previousNote）。站主 2026-12-05 同意以類推補上：套用食藥署「蔬菜水果放透氣袋置蔬果室」與農試所「新鮮蔬果 3–7 天內吃完」的通則，discard 為發霉與異味通則。"
+  },
+  "N04|00203035025": {
+   "name": "碧玉筍",
+   "category": "莖菜類",
+   "store": "冷藏",
+   "how": "保留原包裝或裝進透氣袋，放冰箱蔬果室。",
+   "days": "新鮮蔬果建議 3–7 天內吃完",
+   "discard": [
+    "發霉就整個丟掉，切掉發霉的地方也不安全（只是碰傷的話，可切掉碰傷處、盡快吃完）",
+    "聞起來有酸味、腐敗味等異味，可能已經變質"
+   ],
+   "caution": null,
+   "scope": "category",
+   "sources": [
+    {
+     "url": "https://kmweb.moa.gov.tw/theme_data.php?theme=news&id=64114&sub_theme=attention",
+     "publisher": "農業部農業試驗所（農業知識入口網轉載新聞稿）",
+     "quote": "該所建議消費者購買的新鮮蔬果，儘速在3至7天內食用完畢",
+     "supports": [
+      "days"
+     ]
+    },
+    {
+     "url": "https://www.fda.gov.tw/tc/PublishOtherEpaperContent.aspx?id=1574&tid=5264",
+     "publisher": "衛生福利部食品藥物管理署（藥物食品安全週報）",
+     "quote": "蔬菜水果則可保留原包裝或放入透氣袋後，置於蔬果室保存 … 若發現食品出現異常氣味，如酸味、腐敗或金屬味，則可能已經變質。",
+     "supports": [
+      "store",
+      "how",
+      "discard"
+     ]
+    },
+    {
+     "url": "https://www.mohw.gov.tw/cp-4633-52581-1.html",
+     "publisher": "衛生福利部（食藥署新聞：梅雨季來臨，3撇步防食品發霉）",
+     "quote": "如果有發霉或逾期的食材，應丟棄不再食用。 … 發霉的食品可能會產生有害人體健康的真菌毒素，加熱烹調或切除發霉部位，都無法確保完全去除真菌毒素。",
+     "supports": [
+      "discard"
+     ]
+    },
+    {
+     "url": "https://kmweb.moa.gov.tw/subject/subject.php?id=48976",
+     "publisher": "農業知識入口網 農產品採後處理及冷鏈主題館",
+     "quote": "這類果實只要將撞傷部分切除，並且盡速食用完畢，是沒問題的。 … 微生物分布範圍可能不僅侷限於肉眼可見的腐爛部位，所以即使切除腐爛部位，其餘部位也有遭受汙染的風險，不建議食用喔！",
+     "supports": [
+      "discard"
+     ]
+    }
+   ],
+   "note": "查無本品項專屬的台灣官方家用保存說法（兩輪查證，見 previousNote）。站主 2026-12-05 同意以類推補上：套用食藥署「蔬菜水果放透氣袋置蔬果室」與農試所「新鮮蔬果 3–7 天內吃完」的通則，discard 為發霉與異味通則。"
+  },
+  "N04|00203118016": {
+   "name": "萵苣莖",
+   "category": "莖菜類",
+   "store": "冷藏",
+   "how": "保留原包裝或裝進透氣袋，放冰箱蔬果室。",
+   "days": "新鮮蔬果建議 3–7 天內吃完",
+   "discard": [
+    "發霉就整個丟掉，切掉發霉的地方也不安全（只是碰傷的話，可切掉碰傷處、盡快吃完）",
+    "聞起來有酸味、腐敗味等異味，可能已經變質"
+   ],
+   "caution": null,
+   "scope": "category",
+   "sources": [
+    {
+     "url": "https://kmweb.moa.gov.tw/theme_data.php?theme=news&id=64114&sub_theme=attention",
+     "publisher": "農業部農業試驗所（農業知識入口網轉載新聞稿）",
+     "quote": "該所建議消費者購買的新鮮蔬果，儘速在3至7天內食用完畢",
+     "supports": [
+      "days"
+     ]
+    },
+    {
+     "url": "https://www.fda.gov.tw/tc/PublishOtherEpaperContent.aspx?id=1574&tid=5264",
+     "publisher": "衛生福利部食品藥物管理署（藥物食品安全週報）",
+     "quote": "蔬菜水果則可保留原包裝或放入透氣袋後，置於蔬果室保存 … 若發現食品出現異常氣味，如酸味、腐敗或金屬味，則可能已經變質。",
+     "supports": [
+      "store",
+      "how",
+      "discard"
+     ]
+    },
+    {
+     "url": "https://www.mohw.gov.tw/cp-4633-52581-1.html",
+     "publisher": "衛生福利部（食藥署新聞：梅雨季來臨，3撇步防食品發霉）",
+     "quote": "如果有發霉或逾期的食材，應丟棄不再食用。 … 發霉的食品可能會產生有害人體健康的真菌毒素，加熱烹調或切除發霉部位，都無法確保完全去除真菌毒素。",
+     "supports": [
+      "discard"
+     ]
+    },
+    {
+     "url": "https://kmweb.moa.gov.tw/subject/subject.php?id=48976",
+     "publisher": "農業知識入口網 農產品採後處理及冷鏈主題館",
+     "quote": "這類果實只要將撞傷部分切除，並且盡速食用完畢，是沒問題的。 … 微生物分布範圍可能不僅侷限於肉眼可見的腐爛部位，所以即使切除腐爛部位，其餘部位也有遭受汙染的風險，不建議食用喔！",
+     "supports": [
+      "discard"
+     ]
+    }
+   ],
+   "note": "查無本品項專屬的台灣官方家用保存說法（兩輪查證，見 previousNote）。站主 2026-12-05 同意以類推補上：套用食藥署「蔬菜水果放透氣袋置蔬果室」與農試所「新鮮蔬果 3–7 天內吃完」的通則，discard 為發霉與異味通則。"
+  },
+  "N04|00203097020": {
+   "name": "荸薺",
+   "category": "莖菜類",
+   "store": "冷藏",
+   "how": "保留原包裝或裝進透氣袋，放冰箱蔬果室。",
+   "days": "新鮮蔬果建議 3–7 天內吃完",
+   "discard": [
+    "發霉就整個丟掉，切掉發霉的地方也不安全（只是碰傷的話，可切掉碰傷處、盡快吃完）",
+    "聞起來有酸味、腐敗味等異味，可能已經變質"
+   ],
+   "caution": null,
+   "scope": "category",
+   "sources": [
+    {
+     "url": "https://kmweb.moa.gov.tw/theme_data.php?theme=news&id=64114&sub_theme=attention",
+     "publisher": "農業部農業試驗所（農業知識入口網轉載新聞稿）",
+     "quote": "該所建議消費者購買的新鮮蔬果，儘速在3至7天內食用完畢",
+     "supports": [
+      "days"
+     ]
+    },
+    {
+     "url": "https://www.fda.gov.tw/tc/PublishOtherEpaperContent.aspx?id=1574&tid=5264",
+     "publisher": "衛生福利部食品藥物管理署（藥物食品安全週報）",
+     "quote": "蔬菜水果則可保留原包裝或放入透氣袋後，置於蔬果室保存 … 若發現食品出現異常氣味，如酸味、腐敗或金屬味，則可能已經變質。",
+     "supports": [
+      "store",
+      "how",
+      "discard"
+     ]
+    },
+    {
+     "url": "https://www.mohw.gov.tw/cp-4633-52581-1.html",
+     "publisher": "衛生福利部（食藥署新聞：梅雨季來臨，3撇步防食品發霉）",
+     "quote": "如果有發霉或逾期的食材，應丟棄不再食用。 … 發霉的食品可能會產生有害人體健康的真菌毒素，加熱烹調或切除發霉部位，都無法確保完全去除真菌毒素。",
+     "supports": [
+      "discard"
+     ]
+    },
+    {
+     "url": "https://kmweb.moa.gov.tw/subject/subject.php?id=48976",
+     "publisher": "農業知識入口網 農產品採後處理及冷鏈主題館",
+     "quote": "這類果實只要將撞傷部分切除，並且盡速食用完畢，是沒問題的。 … 微生物分布範圍可能不僅侷限於肉眼可見的腐爛部位，所以即使切除腐爛部位，其餘部位也有遭受汙染的風險，不建議食用喔！",
+     "supports": [
+      "discard"
+     ]
+    }
+   ],
+   "note": "查無本品項專屬的台灣官方家用保存說法（兩輪查證，見 previousNote）。站主 2026-12-05 同意以類推補上：套用食藥署「蔬菜水果放透氣袋置蔬果室」與農試所「新鮮蔬果 3–7 天內吃完」的通則，discard 為發霉與異味通則。"
+  },
+  "N04|00609155004": {
+   "name": "洛神",
+   "category": "飲料類",
+   "store": "冷藏",
+   "how": "保留原包裝或裝進透氣袋，放冰箱蔬果室。",
+   "days": "新鮮蔬果建議 3–7 天內吃完",
+   "discard": [
+    "發霉就整個丟掉，切掉發霉的地方也不安全（只是碰傷的話，可切掉碰傷處、盡快吃完）",
+    "聞起來有酸味、腐敗味等異味，可能已經變質"
+   ],
+   "caution": null,
+   "scope": "category",
+   "sources": [
+    {
+     "url": "https://kmweb.moa.gov.tw/theme_data.php?theme=news&id=64114&sub_theme=attention",
+     "publisher": "農業部農業試驗所（農業知識入口網轉載新聞稿）",
+     "quote": "該所建議消費者購買的新鮮蔬果，儘速在3至7天內食用完畢",
+     "supports": [
+      "days"
+     ]
+    },
+    {
+     "url": "https://www.fda.gov.tw/tc/PublishOtherEpaperContent.aspx?id=1574&tid=5264",
+     "publisher": "衛生福利部食品藥物管理署（藥物食品安全週報）",
+     "quote": "蔬菜水果則可保留原包裝或放入透氣袋後，置於蔬果室保存 … 若發現食品出現異常氣味，如酸味、腐敗或金屬味，則可能已經變質。",
+     "supports": [
+      "store",
+      "how",
+      "discard"
+     ]
+    },
+    {
+     "url": "https://www.mohw.gov.tw/cp-4633-52581-1.html",
+     "publisher": "衛生福利部（食藥署新聞：梅雨季來臨，3撇步防食品發霉）",
+     "quote": "如果有發霉或逾期的食材，應丟棄不再食用。 … 發霉的食品可能會產生有害人體健康的真菌毒素，加熱烹調或切除發霉部位，都無法確保完全去除真菌毒素。",
+     "supports": [
+      "discard"
+     ]
+    },
+    {
+     "url": "https://kmweb.moa.gov.tw/subject/subject.php?id=48976",
+     "publisher": "農業知識入口網 農產品採後處理及冷鏈主題館",
+     "quote": "這類果實只要將撞傷部分切除，並且盡速食用完畢，是沒問題的。 … 微生物分布範圍可能不僅侷限於肉眼可見的腐爛部位，所以即使切除腐爛部位，其餘部位也有遭受汙染的風險，不建議食用喔！",
+     "supports": [
+      "discard"
+     ]
+    }
+   ],
+   "note": "查無本品項專屬的台灣官方家用保存說法（兩輪查證，見 previousNote）。站主 2026-12-05 同意以類推補上：套用食藥署「蔬菜水果放透氣袋置蔬果室」與農試所「新鮮蔬果 3–7 天內吃完」的通則，discard 為發霉與異味通則。"
+  },
+  "N04|00202029001": {
+   "name": "大蒜",
+   "category": "鱗莖類",
+   "store": "冷藏",
+   "how": "整株青蒜當葉菜保存：先用紙巾包好吸收多餘水氣，再裝進保存容器或透氣袋，放冰箱冷藏。",
+   "days": "新鮮蔬果建議 3–7 天內吃完",
+   "discard": [
+    "葉子發黃或腐爛就挑掉不吃；只是變軟、沒發黃也沒爛，多半只是失水，還可以吃",
+    "葉片變得水水爛爛（水漬化），表示組織開始壞死、可能有細菌感染"
+   ],
+   "caution": null,
+   "scope": "category",
+   "sources": [
+    {
+     "url": "https://www.fda.gov.tw/tc/PublishOtherEpaperContent.aspx?id=1574&tid=5264&r=1794511877",
+     "publisher": "衛生福利部食品藥物管理署（藥物食品安全週報第1034期，2025/07/11）",
+     "quote": "蔬菜水果則可保留原包裝或放入透氣袋後，置於蔬果室保存；葉菜類可先用紙巾包裹，有助吸收多餘水氣並避免腐敗。",
+     "supports": [
+      "store",
+      "how"
+     ]
+    },
+    {
+     "url": "https://www.tydares.gov.tw/ws.php?id=8452",
+     "publisher": "農業部桃園區農業改良場（農產知識-新鮮蔬果保鮮小秘訣）",
+     "quote": "耐低溫的蔬果 例如葉菜、豆菜、果菜等等，最好使用保存容器配合保濕餐巾紙，放在冰箱冷藏可以維持新鮮；",
+     "supports": [
+      "store",
+      "how"
+     ]
+    },
+    {
+     "url": "https://kmweb.moa.gov.tw/knowledge_view.php?id=7031",
+     "publisher": "農業部桃園區農業改良場（農業知識入口網專家回覆，2015/04/28）",
+     "quote": "黃化葉片因已老化，其營養物質含量已變少，又有較多的代謝廢物，所以不吃是比較好……但要注意菜葉若已水漬化，表示葉片部分組織開始壞死，且可能有細菌感染發生，所以這種葉片就不要給雞吃比較好。",
+     "supports": [
+      "discard"
+     ]
+    },
+    {
+     "url": "https://kmweb.moa.gov.tw/knowledge_view.php?id=14470",
+     "publisher": "農業部臺南區農業改良場（農業知識入口網專家回覆，2023/03/02）",
+     "quote": "通常葉菜有些軟掉只是失水的表現，若葉菜未黃化、腐爛通常是沒有食用疑慮的，但還是建議趁葉菜新鮮時便食用，營養較不會流失。",
+     "supports": [
+      "discard"
+     ]
+    },
+    {
+     "url": "https://kmweb.moa.gov.tw/theme_data.php?theme=news&id=64114&sub_theme=attention",
+     "publisher": "農業部農業試驗所（農業知識入口網轉載新聞稿）",
+     "quote": "該所建議消費者購買的新鮮蔬果，儘速在3至7天內食用完畢",
+     "supports": [
+      "days"
+     ]
+    }
+   ],
+   "note": "本品項是整株青蒜（含蒜苔），不是蒜頭。查無家用保存的官方說法（唯一來源是商業冷藏庫條件）；站主 2026-12-05 同意以類推補上，套用葉菜類通則（桃園場：葉菜耐低溫、保濕冷藏；食藥署：葉菜類先用紙巾包裹）。"
+  },
+  "N04|00210000999": {
+   "name": "其他菇類",
+   "category": "菇蕈類",
+   "store": "冷藏",
+   "how": "有密封包裝的（例如整盒封好的）煮之前都別拆，直接放冰箱冷藏；一般包裝的買回後趁袋子裡還沒起水氣就冷藏，或拿出來用餐巾紙或白報紙包好、外面再包一層保鮮膜後冷藏。",
+   "days": null,
+   "discard": [
+    "菇體已經變質腐爛就不能吃"
+   ],
+   "caution": null,
+   "scope": "category",
+   "sources": [
+    {
+     "url": "https://www.tari.gov.tw/df_ufiles/Crop/20230921%E4%B8%AD%E7%A7%8B%E5%9C%98%E5%9C%93%EF%BC%81%E9%81%B8%E8%B3%BC%E5%9C%8B%E7%94%A2%E9%AE%AE%E8%8F%87%E7%83%A4%E8%82%89%E5%9C%8D%E7%88%90%E9%97%94%E5%AE%B6%E6%AD%A1%EF%BC%81.pdf",
+     "publisher": "農業部農業試驗所植物病理組（2023-09-21〈中秋團圓！選購國產鮮菇烤肉圍爐闔家歡！〉）",
+     "quote": "而買回家的鮮菇怎麼保存？有密封包裝的烹調前都別拆封，放在冷藏庫，一般包裝的在購買後儘早於袋內尚未產生冷凝水前放入冷藏，或將其取出以餐巾紙或白報紙包覆後裹上一層保鮮膜再冷藏。",
+     "supports": [
+      "store",
+      "how"
+     ]
+    },
+    {
+     "url": "https://kmweb.moa.gov.tw/theme_data.php?theme=news&sub_theme=variety&id=54525",
+     "publisher": "農業知識入口網・農學報導〈菇類保鮮技術〉（文圖／呂昀陞、陳美杏、李瑋崧，農業試驗所植物病理組，105/07/14）",
+     "quote": "菇體內的營養物質會因呼吸作用大量消耗，進而使得抵抗外界侵襲能力下降，極易受到微生物攻擊而導致菇體變質腐爛，使得商品價值下降並失去食用及加工可行性。",
+     "supports": [
+      "discard"
+     ]
+    }
+   ],
+   "note": "市場「其他菇類」是多種鮮菇的統稱，套用農業試驗所寫給「買回家的鮮菇」的保存通則（類別通則）。"
   }
  },
  "held": {
