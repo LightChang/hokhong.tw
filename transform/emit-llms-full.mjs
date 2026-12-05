@@ -222,6 +222,31 @@ async function main() {
     }
   }
 
+  // ── 蔬果怎麼保存、什麼狀況要丟（overrides/crop-storage.json，人工逐項查證，每句有官方原文出處） ──
+  let storage = null;
+  try { storage = JSON.parse(await readFile(join(ROOT, 'overrides/crop-storage.json'), 'utf-8')); } catch { /* 沒有就略過 */ }
+  const stItems = Object.entries(storage?.items ?? {});
+  if (stItems.length) {
+    const STORE = { 冷藏: '冷藏', 常溫陰涼: '室溫陰涼通風處', 常溫: '室溫', 冷凍: '冷凍' };
+    lines.push('## 蔬果買回家怎麼保存、什麼狀況要丟');
+    lines.push('');
+    lines.push(`逐項取自農業部、各區農業改良場、食藥署等公開資料（原文出處列在各品項頁 #storage），查證於 ${storage.checked}；查不到可靠來源的品項不列。總覽：${SITE}/storage/。`);
+    lines.push('');
+    for (const [key, r] of stItems) {
+      const [tc, k] = key.split('|');
+      const parts = [
+        r.store ? (STORE[r.store] ?? r.store) : null,
+        r.how,
+        r.days ? `可以放多久：${r.days}` : null,
+        r.discard.length ? `這樣就丟：${r.discard.join('；')}` : null,
+        r.caution ? `能不能吃：${r.caution}` : null,
+      ].filter(Boolean);
+      const orgs = [...new Set(r.sources.map((s) => s.publisher.split('（')[0].trim()))].join('、');
+      lines.push(`- ${cropName(tc, k, r.name)}：${parts.join('。').replace(/。。/g, '。')}（出處：${orgs}）`);
+    }
+    lines.push('');
+  }
+
   // ── 4. 肉蛋 ──
   lines.push('## 毛豬、家禽與蛋');
   lines.push('');
@@ -311,6 +336,7 @@ function navDoc({ about, cropIdx, cheapNow, listSrc, lastDate }) {
 - [市場](${SITE}/market/)：各批發市場現在什麼便宜、到貨量、接下來哪天休市
 - [颱風、寒流後菜價](${SITE}/typhoon/)：颱風／寒流過後菜價多久回穩、哪些菜會漲（往例，不是預測）
 - [每週菜單](${SITE}/festival/)：一年 52 週，這週煮什麼、食材現在貴不貴；節日頁 \`/festival/{節日}/\`（如 ${SITE}/festival/cny/ 過年）
+- [蔬果怎麼保存](${SITE}/storage/)：買回家冷藏還是放室溫、可以放多久、什麼狀況要丟（逐項附農業部、食藥署原文出處）
 - [這些數字怎麼來的](${SITE}/about/)：口徑、涵蓋範圍、已知問題的完整說明
 - [可引用全文](${SITE}/llms-full.txt)：所有達門檻品項與市場的當前數字
 

@@ -57,7 +57,7 @@ async function firstIndexable(dir, depth) {
 }
 
 // '/#list' 是首頁的回訪者狀態（見下方 prepList），不是真的錨點
-const pages = ['/', '/#list', '/market/', '/cheap/', '/crop/', '/meat/', '/typhoon/', '/about/', '/festival/', '/today/', '/season/', '/season/1/'];
+const pages = ['/', '/#list', '/market/', '/cheap/', '/crop/', '/meat/', '/typhoon/', '/about/', '/festival/', '/today/', '/season/', '/season/1/', '/storage/', '/crop/n04-00201077045/'];
 if (!args.base) {
   for (const [dir, depth] of [['market', 1], ['crop', 1], ['crop', 2], ['meat', 1], ['festival', 1]]) {
     const p = await firstIndexable(dir, depth);
