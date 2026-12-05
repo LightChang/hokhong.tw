@@ -235,8 +235,9 @@ async function main() {
     for (const [key, r] of stItems) {
       const [tc, k] = key.split('|');
       const parts = [
-        r.store ? `${STORE[r.store] ?? r.store}${r.days ? `，${r.days}` : ''}` : r.days,
+        r.store ? (STORE[r.store] ?? r.store) : null,
         r.how,
+        r.days ? `可以放多久：${r.days}` : null,
         r.discard.length ? `這樣就丟：${r.discard.join('；')}` : null,
         r.caution ? `能不能吃：${r.caution}` : null,
       ].filter(Boolean);

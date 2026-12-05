@@ -778,10 +778,12 @@ const crumbs = [{ name: '找食材', path: '/crop/' }, { name: doc.name, path: `
         <h2 id="st-hd">{stHeading}</h2>
         {stHasKeep && (
           <p>
-            {st.store && <strong>{STORE_WORD[st.store] ?? st.store}{st.days ? `，${st.days}` : ''}。</strong>}
-            {!st.store && st.days && <strong>{st.days}。</strong>}
+            {st.store && <strong>{STORE_WORD[st.store] ?? st.store}。</strong>}
             {st.how}
           </p>
+        )}
+        {st.days && (
+          <p><strong>可以放多久：</strong>{st.days}。</p>
         )}
         {st.discard.length > 0 && (
           <>
