@@ -7,7 +7,7 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import MethodLink from '../../components/MethodLink.astro';
 import PriceLine from '../../components/PriceLine.astro';
 import CmpStore from '../../components/CmpStore.astro';
-import { marketSlugs, cropSlugs, market, marketNames, cropMarketSlugs, marketRest, festivalFlower, MIX_TEXT, price, volume, roc, tcLabel, dirClass, changeWord, compareWord, levelClass, levelText, restDate, shortDate, xunText } from '../../lib/pagedata.mjs';
+import { marketSlugs, cropSlugs, market, marketNames, marketInfo, cropMarketSlugs, marketRest, festivalFlower, MIX_TEXT, price, volume, roc, tcLabel, dirClass, changeWord, compareWord, levelClass, levelText, restDate, shortDate, xunText } from '../../lib/pagedata.mjs';
 
 export async function getStaticPaths() {
   const slugs = await marketSlugs();
@@ -22,6 +22,9 @@ const gm = { fullName: nm.full, lat: nm.lat, lon: nm.lon };
 // 有座標就導到座標，沒有就讓 Google Maps 用市場名稱搜尋（三個市場在 OSM 查無）
 const navDest = gm.lat != null ? `${gm.lat},${gm.lon}` : (nm.nav ?? nm.full);
 const tc = doc.tc_type;
+// 市場基本資料（站主 2026-12-04）：地址與交易時間，只放查得到官方出處的欄位（overrides/market-info.json）
+// 出處小字：地址與時間出自同一個單位時只標一次（標在時間後面）
+const info = marketInfo(doc.code, tc);
 // 單位照來源：果菜市場元/公斤、公斤；花卉市場元/把、把（切花以把成交，src/lib/unit.mjs）
 const tu = tcUnit(tc);
 // 畫面上的問句標題用「台東果菜市場」而不是只寫地名「台東」
@@ -202,7 +205,8 @@ const crumbs = [{ name: '市場', path: '/market/' }, { name: gm.fullName ?? nam
     description: `${gm.fullName ?? name}（${kindLabel}，代號 ${doc.code}）的每日到貨量，以及當旬最便宜與最貴的品項。`
       + `資料來源：${sourceLine}。`,
     temporalStart: '2012-01-01',
-    spatial: { '@type': 'Place', name: `${gm.fullName ?? name}批發市場` },
+    spatial: { '@type': 'Place', name: `${gm.fullName ?? name}批發市場`,
+      ...(info?.address ? { address: { '@type': 'PostalAddress', streetAddress: info.address, addressCountry: 'TW' } } : {}) },
     unit: tu.price,
   }}
 >
@@ -221,6 +225,14 @@ const crumbs = [{ name: '市場', path: '/market/' }, { name: gm.fullName ?? nam
         {doc.changeCount > 0 && <> · {doc.xun} 有 {doc.changeCount} 個品項可跟常年比較</>}
         {!doc.quality.indexable && <span class="muted"> · 交易資料偏少</span>}
       </p>
+      {(info?.address || info?.hours) && (
+        <p class="sub mk-info">
+          {info.address && <>地址：{info.address}{info.addressSrc && info.addressSrc.title !== info.hoursSrc?.title && <a class="src" href={info.addressSrc.url} target="_blank" rel="noopener">（{info.addressSrc.title}）</a>}</>}
+          {info.address && info.hours && ' · '}
+          {info.hours && <>{info.hours}{info.hoursSrc && <a class="src" href={info.hoursSrc.url} target="_blank" rel="noopener">（{info.hoursSrc.title}）</a>}</>}
+          {restUpcoming.length > 0 && <> · <label class="lnk" for="mt-rest">接下來哪幾天休市</label></>}
+        </p>
+      )}
       {pair && <p class="sub"><a class="nav-btn" href={pair.href}>{isPrimary ? `${tcLabel(pairTc)}行情看這裡：${pair.text}` : `看${pair.text}`} →</a></p>}
       <p class="sr-only">{answer}</p>
 

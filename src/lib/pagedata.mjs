@@ -282,6 +282,21 @@ const geoSync = () => (_marketGeoSync ??= (() => {
   catch { return {}; }
 })());
 const _warned = new Set();
+
+// 市場基本資料（地址、交易時間）：overrides/market-info.json，每欄都有官方出處（查證規則見該檔 _note）。
+// 沒收錄的市場回 null；交易時間依類別（N04／N05／N06）給，沒有官方寫明的類別是 null。
+let _marketInfo;
+export const marketInfo = (code, tc) => {
+  _marketInfo ??= (() => {
+    try { return JSON.parse(readFileSync(resolve(process.cwd(), 'overrides/market-info.json'), 'utf-8')); }
+    catch { return {}; }
+  })();
+  const row = (tc === 'N06' ? _marketInfo.flower : _marketInfo.produce)?.[code];
+  if (!row) return null;
+  const hours = row.hours?.[tc] ?? null;
+  const src = (f) => row.sources?.find((s) => s.field === f) ?? null;
+  return { address: row.address ?? null, hours, addressSrc: src('address'), hoursSrc: hours ? src('hours') : null, checked: _marketInfo.checked };
+};
 export const marketNames = (code, tc, rawName) => {
   const flower = tc === 'N06';
   const row = (flower ? _marketNamesTable.flower : _marketNamesTable.produce)?.[code];
