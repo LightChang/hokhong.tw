@@ -98,6 +98,19 @@ const tradeHeading = TRADE_WORD.has(doc.code) && tc !== 'N06' ? `${nm.title}${ki
 const mainHeading = tradeHeading ?? heading;
 const mainBoardHeading = tradeHeading ? `${tradeHeading}表` : boardHeading;
 const pageTitleTail = tradeHeading ? `${kindWord}批發價格表` : titleTail;
+// 關鍵字第二階段第一批（pm 2026-12-06 依 GSC 11/06～12/03 配對：改這 4 頁、對照 n04-514／n04-950／n05-800 不動；
+// 站主 12-06 決定提前上線）：大家搜「〇〇果菜市場交易行情／行情表／批發價」，名次 8～9、點擊率不到 1%，
+// 「蔬菜行情」不是查詢字、「批發價格表」又排在後面。只改 <title> 與 description 開頭，h1 不動。
+// 屏東：查詢有「屏東和生市場」，官方只查得到地址在和生路，所以寫「和生路」不自創別名。
+// 彰化花卉：正式名稱沒有「拍賣市場」，寫成「市場拍賣行情」；品名取最近交易日到貨量前三名。
+const flowerTop = (day?.items ?? []).filter((x) => x.price > 0 && x.volume > 0).sort((a, b) => b.volume - a.volume).slice(0, 3).map((x) => x.name);
+const TITLE_V2 = {
+  'n04-109': { head: '台北第一果菜市場交易行情', tail: '蔬菜批發價格表、今日到貨', desc: '台北第一果菜市場今日交易行情' },
+  'n04-900': { head: '屏東果菜市場交易行情', tail: '和生路蔬菜批發價格表', desc: '屏東果菜市場（和生路）今日交易行情' },
+  'n04-338': { head: '桃農批發市場交易行情', tail: '桃農綜合農產品批發市場蔬菜價格', desc: '桃農綜合農產品批發市場今日交易行情' },
+  'n06-514': { head: '彰化花卉市場拍賣行情', tail: `${flowerTop.length === 3 ? flowerTop.join('、') : '各花種'}每把價格`, desc: '彰化花卉市場（田尾）今日拍賣行情' },
+};
+const v2 = TITLE_V2[slug] ?? null;
 const mktWord = tc === 'N06' ? '花卉市場' : '果菜市場';
 // 下面兩句同時用在畫面（副標、頁尾）與 Dataset description，同一個字串，不各寫一份
 const kindLabel = `${tcLabel(tc)}批發市場`;
@@ -157,7 +170,7 @@ const topCrops = (doc.topCrops ?? [])
 // 全部取頁面既有欄位，不新算數字。
 const top = day?.items.find((x) => x.price != null) ?? null;
 const descParts = [
-  latest ? `${mainHeading} ${dayMd}${gapDays > STALE_DAYS ? ' 最近一次交易' : ''}（民國 ${roc(latest.d)}）：到貨 ${volume(latest.volume, tc)}、${latest.crops ?? '—'} 個品項` : `${heading}：目前沒有交易資料。`,
+  latest ? `${v2?.desc ?? mainHeading} ${dayMd}${gapDays > STALE_DAYS ? ' 最近一次交易' : ''}（民國 ${roc(latest.d)}）：到貨 ${volume(latest.volume, tc)}、${latest.crops ?? '—'} 個品項` : `${heading}：目前沒有交易資料。`,
   latest && top ? `，量最大的${top.name}均價${tu.per} ${price(top.price)} 元。` : latest ? '。' : '',
   cheap.length ? `${doc.xun ?? '最近一旬'}最便宜的是${cheap[0].name}（${compareWord('常年', cheap[0].changePct)}）` : '',
   cheap.length && pricey.length ? `，最貴的是${pricey[0].name}（${compareWord('常年', pricey[0].changePct)}）。`
@@ -204,7 +217,7 @@ const crumbs = [{ name: '市場', path: '/market/' }, { name: gm.fullName ?? nam
       （台東果菜市場行情、溪湖果菜市場行情表、花蓮果菜市場批發價…）。
       2026-10-02（站主核可，提前結束 9/25 起的觀察窗）：地名去掉市／鎮（overrides/market-names.json），
       蔬菜／水果兩頁分開寫「蔬菜行情」「水果行情」，帶最近交易日。日期取自資料，不看時鐘。 */}
-  title={titleDate ? `${mainHeading} ${titleDate}｜${pageTitleTail} — 好康` : `${mainHeading}｜${pageTitleTail} — 好康`}
+  title={titleDate ? `${v2?.head ?? mainHeading} ${titleDate}｜${v2?.tail ?? pageTitleTail} — 好康` : `${v2?.head ?? mainHeading}｜${v2?.tail ?? pageTitleTail} — 好康`}
   description={descParts.join('')}
   noindex={!doc.quality.indexable}
   lastDate={roc(doc.lastDate)}
