@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import MethodLink from '../../components/MethodLink.astro';
 import { siteIndex, meatIndex, roc, TC_LABEL, changeWord, dirClass, levelClass, levelText, festivalMenu, shortDate } from '../../lib/pagedata.mjs';
+import { searchKey, searchHints, commonAlso, aliasTerms, SEARCH_NORM_JS } from '../../lib/search.mjs';
 
 const idx = await siteIndex();
 // 節日食材頁的常駐入口：「找食材」就是這件事的上位頁，節日清單放這裡最自然
@@ -135,13 +136,17 @@ const intro = `${nVeg} 種蔬菜、${nFruit} 種水果${nMeat ? `與 ${nMeat} �
   <script type="application/json" id="cs-source" set:html={JSON.stringify([
     ...idx.crops.filter((c) => c.name).map((c) => ({
       u: `/crop/${c.slug}/`, n: c.name, o: c.official, t: c.tcType, p: c.changePct, q: c.seasonal ? 1 : 0, i: c.indexable ? 1 : 0,
+      k: searchKey(c.slug, c.name, c.official, commonAlso(c.official)), a: aliasTerms(c.slug, commonAlso(c.official)),
     })),
-    ...meat.items.map((m) => ({ u: `/meat/${m.slug}/`, n: m.item, o: '', t: 'MEAT', p: m.changePct, q: 0, i: 1 })),
+    ...meat.items.map((m) => ({ u: `/meat/${m.slug}/`, n: m.item, o: '', t: 'MEAT', p: m.changePct, q: 0, i: 1, k: searchKey(m.slug, m.item, m.group), a: aliasTerms(m.slug) })),
   ])} />
+  <script type="application/json" id="cs-hints" set:html={JSON.stringify(searchHints())} />
+  <script is:inline set:html={SEARCH_NORM_JS} />
 
   <script is:inline>
     document.addEventListener('DOMContentLoaded', () => {
       const all = JSON.parse(document.getElementById('cs-source').textContent);
+      const hints = JSON.parse(document.getElementById('cs-hints').textContent);
       const q = document.getElementById('cs-q');
       const tabs = document.getElementById('cs-tabs');
       const box = document.getElementById('cs-result');
@@ -163,7 +168,13 @@ const intro = `${nVeg} 種蔬菜、${nFruit} 種水果${nMeat ? `與 ${nMeat} �
         // 俗名和行情站官方名都比對：使用者可能記得「高麗菜」，也可能記得「甘藍」
         // 同一個名字可能對到多筆（「紅龍果」有水果兩筆、花卉一筆，其中一筆近 90 天只交易 6 天）。
         // 不刪資料——花卉的紅龍果是另一種東西——但把交易正常的排前面，別讓人先點到雜訊頁。
-        const hit = all.filter((c) => c.n.includes(s) || (c.o && c.o.includes(s)))
+        // 名稱、行情站名、別名、台語與異體字都比對（別名表 overrides/crop-alias.json，規則 src/lib/search.mjs）
+        const ns = window.hkNorm(s);
+        // 站上沒有的東西（魚、牛肉…）直接講，不讓人以為是打錯字。查無時用「包含」比對，有結果時只認整個詞
+        const exactHint = hints.find((h) => h.q.includes(ns));
+        // 靠別名對到的（打「芭樂」對到番石榴），在副標講出是哪個名字，免得以為搜錯
+        const via = (c) => (window.hkNorm(c.n).includes(ns) ? '' : (c.a ?? []).find((w) => window.hkNorm(w).includes(ns)) ?? '');
+        const hit = all.filter((c) => c.k.includes(ns))
           .sort((a, b) => (b.i - a.i)
             || ((a.t === 'N06') - (b.t === 'N06'))
             || a.n.localeCompare(b.n, 'zh-Hant'));
@@ -171,17 +182,19 @@ const intro = `${nVeg} 種蔬菜、${nFruit} 種水果${nMeat ? `與 ${nMeat} �
         rows.innerHTML = hit.map((c) => `<li>
           <a href="${c.u}">
             <span class="nm">${c.n}${c.q ? '<span class="season-tag"> · 當季</span>' : ''}
-              <span class="sub">${LABEL[c.t] || ''}${c.o && c.o !== c.n ? ' · 行情站：' + c.o : ''}${c.i ? '' : ' · 交易量少'}</span></span>
+              <span class="sub">${LABEL[c.t] || ''}${via(c) ? ' · 也叫' + via(c) : c.o && c.o !== c.n ? ' · 行情站：' + c.o : ''}${c.i ? '' : ' · 交易量少'}</span></span>
             <span class="num tabular ${dir(c.p)}">${c.p == null ? '' : `<i class="${lv(c.p)}" title="${lvText(c.p)}" aria-hidden="true"></i>`}${word(c.p)}</span>
           </a></li>`).join('');
         // 查無時退回分類清單。結果區與分頁共用同一個 grid 列，兩者同時顯示會疊在一起，
         // 所以提示話改走搜尋列旁邊的 count，不留在結果區裡。
+        const hint = exactHint ?? (hit.length ? null : hints.find((h) => h.q.some((w) => ns.includes(w))));
         if (!hit.length) {
           box.hidden = true;
           tabs.hidden = false;
-          count.textContent = `找不到「${s}」，下面是全部食材`;
+          count.textContent = hint ? `找不到「${s}」：${hint.text}` : `找不到「${s}」，下面是全部食材`;
         } else {
-          count.textContent = `找到 ${hit.length} 項`;
+          // 打的正好是站上沒有的東西（「魚」會對到鮑魚菇、金魚草）：結果照列，但把提示一起講
+          count.textContent = `找到 ${hit.length} 項${hint ? ` · ${hint.text}` : ''}`;
         }
         empty.hidden = true;
       }

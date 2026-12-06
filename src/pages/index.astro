@@ -8,6 +8,7 @@ import UnitSwitch from '../components/UnitSwitch.astro';
 import { toKg } from '../lib/unit.mjs';
 import { REGIONS, RETAIL_REGION, REGION_STORE, regionLabel } from '../lib/region.mjs';
 import { home, typhoon, festival, festivalMenu, siteIndex, listSource, popularCrops, latestTradedCrops, meatIndex, seasonData, roc, changeWord } from '../lib/pagedata.mjs';
+import { searchKey, commonAlso, SEARCH_NORM_JS } from '../lib/search.mjs';
 
 // 首頁只回答一件事：這週買菜，什麼划算、什麼先別買。
 // 一頁寬一頁高 → 沒有圖表、沒有長清單、沒有資料集自我介紹。
@@ -103,6 +104,8 @@ const sd = await seasonData();
 // 買菜清單的資料整包內嵌（20 KB）：靜態站沒有後端，清單存在瀏覽器，
 // 前端要能自己查「這 16 樣現在貴不貴」，內嵌比再發一次請求單純。
 const src = await listSource();
+// 首頁清單的搜尋要比對行情站名（甘藍、芫荽），list-source 沒帶，從 index 補
+const offBySlug = new Map((await siteIndex()).crops.map((c) => [c.slug, c.official]));
 
 // 常查品項：首頁是全站最強的入口，大家天天查價格的品項要從這裡連得到
 const popular = await popularCrops(20);
@@ -283,7 +286,12 @@ const latestTraded = await latestTradedCrops(20, [
     </div>
   </div>
 
-  <script type="application/json" id="hk-source" set:html={JSON.stringify(src)} />
+  {/* 買菜清單的「找菜」比對別名與異體字（src/lib/search.mjs）：k 是建置時算好的搜尋字串 */}
+  <script type="application/json" id="hk-source" set:html={JSON.stringify({
+    ...src,
+    crops: src.crops.map((c) => ({ ...c, k: searchKey(c.slug, c.name, offBySlug.get(c.slug), commonAlso(offBySlug.get(c.slug))) })),
+  })} />
+  <script is:inline set:html={SEARCH_NORM_JS} />
 
   <script is:inline>
     document.addEventListener('DOMContentLoaded', () => {
@@ -336,12 +344,14 @@ const latestTraded = await latestTradedCrops(20, [
         const groups = new Map();
         for (const c of src.crops) {
           // menu: false＝只為了讓節日頁加進來的品項能顯示，不列在選單裡（見 transform/festival-menu.mjs）
-          if (c.menu === false || set.has(c.slug) || (q && !c.name.includes(q))) continue;
+          if (c.menu === false || set.has(c.slug) || (q && !(c.k ?? c.name).includes(window.hkNorm(q)))) continue;
           if (!groups.has(c.cat)) groups.set(c.cat, []);
           groups.get(c.cat).push(c);
         }
         const n = [...groups.values()].reduce((s, a) => s + a.length, 0);
-        const head = q ? (n ? `＋ 加入（${n} 項符合）` : `找不到「${q}」`) : '＋ 加一項…';
+        // 打的品項已經在清單裡（紅蘿蔔是預設清單的一項），別說「找不到」
+        const inList = q && !n && src.crops.some((c) => set.has(c.slug) && (c.k ?? c.name).includes(window.hkNorm(q)));
+        const head = q ? (n ? `＋ 加入（${n} 項符合）` : inList ? `「${q}」已經在清單裡` : `找不到「${q}」`) : '＋ 加一項…';
         sel.innerHTML = `<option value="">${head}</option>` +
           [...groups].map(([cat, cs]) =>
             `<optgroup label="${cat}">${cs.map((c) => `<option value="${c.slug}">${c.name}</option>`).join('')}</optgroup>`
