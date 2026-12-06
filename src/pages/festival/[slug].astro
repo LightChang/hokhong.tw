@@ -110,7 +110,10 @@ const sections = [
 ].filter(Boolean);
 
 // h1 與 <title> 同一句（去掉站名），答案句緊接在下面、畫面上看得到（答案先講）
-const pageTitle = isSeason ? `${f.name}菜單：這週煮什麼、食材現在貴不貴` : `${f.name}要買什麼？食材價格與什麼時候買`;
+// 春節另外用「過年菜價／年菜食材價格」（seo-ops 預警：除夕前 2～10 週過年字熱度約 3.8 倍；站主 2026-12-04 核可、12-06 決定提前上線）
+const pageTitle = isSeason ? `${f.name}菜單：這週煮什麼、食材現在貴不貴`
+  : f.id === 'cny' ? '過年菜價：年菜食材價格、春節前什麼時候買'
+  : `${f.name}要買什麼？食材價格與什麼時候買`;
 const weekLabel = shownWeek ? (shownWeek.thisWeek ? `這週（${md(shownWeek.start)}–${md(shownWeek.end)}）` : `${md(shownWeek.start)}–${md(shownWeek.end)} 那週`) : '';
 
 const answer = [
@@ -156,7 +159,9 @@ const faq = [
 ---
 <Base
   title={`${pageTitle} — 好康`}
-  description={`${f.name}的 ${f.dishes.length} 道常見菜色共 ${f.ingredients.length} 樣食材的批發行情：現在哪些比常年便宜、哪些要提前買。`}
+  description={f.id === 'cny'
+    ? `過年菜價與年菜食材價格：春節 ${f.dishes.length} 道常見菜色、${f.ingredients.length} 樣食材的批發行情，現在哪些比常年便宜、哪些要提前買。`
+    : `${f.name}的 ${f.dishes.length} 道常見菜色共 ${f.ingredients.length} 樣食材的批發行情：現在哪些比常年便宜、哪些要提前買。`}
   lastDate={roc(lastDate)}
   bare={true}
   crumbs={crumbs}
