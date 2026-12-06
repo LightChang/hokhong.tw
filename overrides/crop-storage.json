@@ -6643,6 +6643,51 @@
     }
    ],
    "note": "discard 套用葉菜類通則（桃園、臺南區農改場專家回覆）；桃園場原文「水漬化葉片不要給雞吃」是回答餵雞，此處只引用其「組織開始壞死、可能有細菌感染」的事實描述。"
+  },
+  "N04|00299084001": {
+   "name": "海帶",
+   "category": "其他蔬菜類",
+   "store": "冷藏",
+   "how": "新鮮海帶放冰箱冷藏；想放久一點可以冷凍，或用食物乾燥機烘乾後放在陰涼乾燥的地方。",
+   "days": null,
+   "discard": [],
+   "caution": null,
+   "scope": "item",
+   "sources": [
+    {
+     "url": "https://seaweedhub.extension.uconn.edu/ocean-farm-to-table/sugar-kelp-profile-recipes/",
+     "publisher": "美國 NOAA Sea Grant 國家海藻中心（國外資料）〈Ocean Farm to Table: Sugar Kelp〉，University of Connecticut Extension 架站",
+     "quote": "Storage Tips Refrigerate and consume fresh kelp within 4-6 days of harvest. To prolong shelf life, freeze or dry in a dehydrator and store in a cool, dry place.",
+     "supports": [
+      "store",
+      "how"
+     ]
+    }
+   ],
+   "note": "台灣官方查不到，站主 2026-12-06 同意放寬到國外資料。來源講的是同屬的糖海帶（sugar kelp），原文「採收後 4–6 天內吃完」是從採收日算，台灣市場的海帶多已燙過或泡發、採收日不明，站主決定只放保存方法、不放天數。"
+  },
+  "N05|00305106001": {
+   "name": "椰子",
+   "category": "堅果類",
+   "store": "冷藏",
+   "how": "整顆沒剖開的椰子可以放冰箱冷藏；剖開後嫩椰子裡軟軟像果凍的椰肉要冷藏，一天內吃完。",
+   "days": "沒剖開冷藏可放好幾週；剖開後的嫩椰肉一天內吃完",
+   "discard": [],
+   "caution": null,
+   "scope": "item",
+   "sources": [
+    {
+     "url": "https://www.growables.com/information/TropicalFruit/documents/CoconutSouthFlorida.pdf",
+     "publisher": "University of Florida IFAS Extension（國外資料）Fact Sheet FCS 8525〈South Florida Tropicals: Coconut〉",
+     "quote": "Storage Unopened coconuts store well in the refrigerator for several weeks. … Immature (young) fruit contain liquid, and the meat, if developed, is soft and jelly-like. … Soft coconut meat and milk should be refrigerated and used within a day.",
+     "supports": [
+      "store",
+      "how",
+      "days"
+     ]
+    }
+   ],
+   "note": "台灣官方查不到，站主 2026-12-06 同意放寬到國外資料。UF 原頁已下架（410），連結為轉載站上的 UF 原版 PDF（頁尾有 UF 版權與文件編號，逐字核對過），站主同意採用。原文「milk」在美國多指椰奶，所以沒寫成椰子水。"
   }
  }
 }
