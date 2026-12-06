@@ -9,6 +9,7 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
 import MethodLink from '../components/MethodLink.astro';
 import { todayData, seasonData, listSource, marketDirectory, roc, price, changeWord, dirClass, crop, latestDayPrice, shortDate, buyerLine } from '../lib/pagedata.mjs';
 import { CATTY_KG, fmtNum } from '../lib/unit.mjs';
+import { searchKey, searchHints, SEARCH_NORM_JS } from '../lib/search.mjs';
 
 const t = await todayData();
 const sd = await seasonData();
@@ -85,6 +86,7 @@ const heading = { veg: '今天蔬菜批發價多少？', fruit: '今天水果批
         更新至民國 {roc(t.lastDate)} · <MethodLink to="today" />
         · <a href="/cheap/">跟常年比最便宜的排行</a>
         {sd && <> · <a href={`/season/${sd.dataMonth}/`}>{sd.dataMonth} 月當季蔬果</a></>}
+        · <a href="/storage/">買回家怎麼保存</a>
       </p>
     </div>
 
@@ -151,7 +153,7 @@ const heading = { veg: '今天蔬菜批發價多少？', fruit: '今天水果批
               </thead>
               <tbody>
                 {g.rows.map((r) => (
-                  <tr data-q={[r.name, r.official, ...(r.also ?? []), r.group].filter(Boolean).join(' ')}>
+                  <tr data-q={searchKey(r.slug, r.name, r.official, ...(r.also ?? []), r.group)}>
                     <th scope="row">
                       <a class="rl" href={g.id === 'meat' ? `/meat/${r.slug}/` : `/crop/${r.slug}/`}>{r.name}</a>
                       <span class="sub">
@@ -172,7 +174,7 @@ const heading = { veg: '今天蔬菜批發價多少？', fruit: '今天水果批
           </section>
         );
       })}
-      <p class="list-empty" id="td-empty" hidden>找不到這個品項。可以到<a href="/crop/">找食材</a>用別名再找一次。</p>
+      <p class="list-empty" id="td-empty" hidden><span id="td-hint"></span>可以到<a href="/crop/">找食材</a>再找一次。</p>
     </div>
 
     <nav class="siblings" aria-labelledby="td-mk-hd">
@@ -192,8 +194,11 @@ const heading = { veg: '今天蔬菜批發價多少？', fruit: '今天水果批
     </div>
   </div>
 
+  <script type="application/json" id="td-hints" set:html={JSON.stringify(searchHints())} />
+  <script is:inline set:html={SEARCH_NORM_JS} />
   <script is:inline>
-    // 搜尋框只是加分：沒有 JS 時整張表照樣完整顯示。比對品名、行情站名、別名。
+    // 搜尋框只是加分：沒有 JS 時整張表照樣完整顯示。比對品名、行情站名、別名（overrides/crop-alias.json），
+    // 查詢與 data-q 都經同一個 normSearch（src/lib/search.mjs）。
     document.addEventListener('DOMContentLoaded', () => {
       const tools = document.getElementById('td-tools');
       const q = document.getElementById('td-q');
@@ -202,18 +207,24 @@ const heading = { veg: '今天蔬菜批發價多少？', fruit: '今天水果批
       const rows = [...document.querySelectorAll('tr[data-q]')];
       const secs = [...document.querySelectorAll('.td-sec')];
       const cond = document.querySelector('.td-cond');
+      const hintEl = document.getElementById('td-hint');
+      const hints = JSON.parse(document.getElementById('td-hints').textContent);
       tools.hidden = false;
       const run = () => {
         const s = q.value.trim();
+        const ns = window.hkNorm(s);
         let n = 0;
         for (const tr of rows) {
-          const hit = !s || tr.dataset.q.includes(s);
+          const hit = !ns || tr.dataset.q.includes(ns);
           tr.hidden = !hit;
           if (hit) n++;
         }
         for (const sec of secs) sec.hidden = !sec.querySelector('tr[data-q]:not([hidden])');
         if (cond) cond.hidden = !!s;
-        count.textContent = s ? `${n} 項符合` : '';
+        const exactHint = ns ? hints.find((h) => h.q.includes(ns)) : null;
+        const hint = exactHint ?? (n || !ns ? null : hints.find((h) => h.q.some((w) => ns.includes(w))));
+        count.textContent = s ? `${n} 項符合${n && hint ? ` · ${hint.text}` : ''}` : '';
+        hintEl.textContent = hint ? `找不到「${s}」：${hint.text}` : '找不到這個品項。';
         empty.hidden = n > 0;
       };
       q.addEventListener('input', run);
