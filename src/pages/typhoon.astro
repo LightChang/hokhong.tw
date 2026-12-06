@@ -113,6 +113,12 @@ const faq = now ? [
     a: `歷次颱風後漲最兇的是${worstCrops.slice(0, 5).map((c) => `${label(c)}（中位漲 ${c.medianPeakPct}%）`).join('、')}。`
       + `${calmCrops.slice(0, 4).map((c) => label(c)).join('、')}很少受颱風影響，不必搶。`,
   },
+  {
+    q: '颱風過後菜價多久會回穩？哪些菜會漲？',
+    a: `2012 年以來 ${ty.summary.typhoonsWithImpact} 次颱風，中位數 ${ty.summary.medianRecoveryDays} 天回到颱風前的價格，高峰時比颱風前貴 ${ty.summary.medianPeakPct}%。`
+      + `會漲的常是${worstCrops.slice(0, 5).map((c) => `${label(c)}（中位漲 ${c.medianPeakPct}%，約 ${c.medianRecoveryDays} 天回來）`).join('、')}；`
+      + `${calmCrops.slice(0, 3).map((c) => label(c)).join('、')}通常不太受影響。`,
+  },
 ] : [];
 if (coldRise.length) {
   faq.push({
