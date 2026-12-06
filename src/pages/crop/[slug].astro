@@ -331,6 +331,32 @@ const faq = [
   },
 ].filter(Boolean);
 
+// 關鍵字第二階段（pm 2026-12-06，站主同日決定提前上線）：
+// ①標題與 h1 用買菜的人搜的名字：俗名在前、站名放括號（GSC：胡蘿蔔頁的查詢本來就是「紅蘿蔔」，名次 1.5）。
+//   只換兩個名字都常用、而這一頁就是那個東西的（依據同 overrides/crop-alias.json 的 show）；絲瓜、馬鈴薯、柳丁、
+//   甜椒、蘿蔔這類站名本身就是常用說法的不換。這些頁 12-06 剛加「也有人叫」，pm 併入 2026-12-06-b4d2a088 一起判。
+// ②曝光小、查詢是「一斤多少錢」的品項（水蓮貴嗎、水蓮一斤多少錢），標題給批發價換算的一台斤價格。
+const TITLE_NAME = {
+  'n04-00204170009': '紅蘿蔔（胡蘿蔔）',
+  'n05-00302079005': '芭樂（番石榴）',
+  'n04-00203146006': '蓮藕',
+  'n05-00303167002': '水梨（梨）',
+  'n04-00206044001': '四季豆（菜豆）',
+  'n05-00304133013': '蜜棗（印度棗）',
+};
+const CATTY_TITLE = new Set(['n04-00203135022', 'n04-00202029005']);
+const titleName = TITLE_NAME[doc.slug] ?? doc.name;
+// h1 已經寫出的名字（「紅蘿蔔（胡蘿蔔）」→ 紅蘿蔔、胡蘿蔔），副標不再重複；整字比對，「蓮藕」不算寫了「蓮」
+const shownNames = titleName.match(/[^（）]+/g);
+const subOfficial = !shownNames.includes(doc.official);
+const subAlso = alsoNames.filter((n) => !shownNames.includes(n));
+const pageTitle = ld && CATTY_TITLE.has(doc.slug)
+  ? `${doc.name}價格 ${ldMd}｜批發一斤約 ${fmtNum(ld.price * CATTY_KG)} 元${doc.change ? `、${compareWord('常年', doc.change.changePct)}` : ''}`
+  : ld
+    ? `${titleName}${TITLE_NAME[doc.slug] ? '價格' : '批發價格'} ${ldMd} ${tu.per} ${price(ld.price)} 元${doc.change ? `｜${compareWord('常年', doc.change.changePct)}` : ''}`
+    : doc.change
+      ? `${titleName}批發價格｜${compareWord('常年', doc.change.changePct)}`
+      : `${titleName}批發價格與行情`;
 // 同一份資料交給 <Base crumbs>（BreadcrumbList）與畫面上的 <Breadcrumbs>
 const crumbs = [{ name: '找食材', path: '/crop/' }, { name: doc.name, path: `/crop/${doc.slug}/` }];
 ---
@@ -339,13 +365,9 @@ const crumbs = [{ name: '找食材', path: '/crop/' }, { name: doc.name, path: `
       有近三年同旬基準時再接「比常年貴／便宜」。沒有基準的品項不拿「跟去年同月比」去填那個位置：
       全站「貴不貴」一律是近三年同旬的口徑。日期取自資料，資料停更時照實顯示當時的日期。
       2026-10-02 站主核可改版（提前結束 9/25 起的標題觀察窗）。 */}
-  title={ld
-    ? `${doc.name}批發價格 ${ldMd} ${tu.per} ${price(ld.price)} 元${doc.change ? `｜${compareWord('常年', doc.change.changePct)}` : ''} — 好康`
-    : doc.change
-      ? `${doc.name}批發價格｜${compareWord('常年', doc.change.changePct)} — 好康`
-      : `${doc.name}批發價格與行情 — 好康`}
+  title={`${pageTitle} — 好康`}
   description={[
-    ld ? `${doc.name}批發價格 ${ldMd}（民國 ${roc(ld.date)}）：全國批發均價${tu.per} ${price(ld.price)} 元，交易量 ${volume(ld.volume, doc.tcType)}。`
+    ld ? `${titleName}批發價格 ${ldMd}（民國 ${roc(ld.date)}）：全國批發均價${tu.per} ${price(ld.price)} 元，交易量 ${volume(ld.volume, doc.tcType)}。`
       : `${doc.name}批發行情。`,
     doc.change ? `最近一旬${compareWord('近三年同期', doc.change.changePct)}。`
       : doc.yoy?.changePct != null ? `${compareWord('去年同月', doc.yoy.changePct)}。` : '',
@@ -373,16 +395,16 @@ const crumbs = [{ name: '找食材', path: '/crop/' }, { name: doc.name, path: `
     <div>
       <Breadcrumbs crumbs={crumbs} />
       <h1>
-        {doc.name}<span class="muted"> {v.text}</span>
+        {titleName}<span class="muted"> {v.text}</span>
         {doc.quality.indexable && doc.tcType !== 'N06' && (
           <button class="add-btn" data-add-slug={doc.slug} data-add-name={doc.name}
                   style="font-size:var(--text-sm);vertical-align:middle;margin-left:0.75rem">＋ 加入買菜清單</button>
         )}
       </h1>
       <p class="sub">
-        {doc.official !== doc.name && <>行情站叫「{doc.official}」</>}
-        {alsoNames.length > 0 && `${doc.official !== doc.name ? '，' : ''}也有人叫${alsoNames.join('、')}`}
-        {season && <> · {sd ? <a class="season-tag" href={`/season/${sd.dataMonth}/`}>{season}</a> : <span class="season-tag">{season}</span>}</>}
+        {subOfficial && <>行情站叫「{doc.official}」</>}
+        {subAlso.length > 0 && `${subOfficial ? '，' : ''}也有人叫${subAlso.join('、')}`}
+        {season && <>{(subOfficial || subAlso.length > 0) && ' · '}{sd ? <a class="season-tag" href={`/season/${sd.dataMonth}/`}>{season}</a> : <span class="season-tag">{season}</span>}</>}
         {!doc.quality.indexable && <span class="muted"> · 交易資料偏少</span>}
       </p>
       {/* 同一組數字，畫面上是四張 KPI 卡，這裡是併成一句的版本。不重複顯示（版面放不下），
