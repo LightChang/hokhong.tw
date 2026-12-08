@@ -226,3 +226,4 @@
 {"date":"2026-12-08","path":"/crop/n04-00201098036/830","change":"out","days90":14,"volume90":15000,"by":null}
 {"date":"2026-12-08","path":"/crop/n04-00207132001/540","change":"out","days90":17,"volume90":2756,"by":null}
 {"date":"2026-12-08","path":"/crop/n05-00304108003/400","change":"out","days90":23,"volume90":2808,"by":null}
+{"date":"2026-12-08","path":"/crop/n04-00202029004/241","change":"in","days90":51,"volume90":3090,"by":"demand"}
