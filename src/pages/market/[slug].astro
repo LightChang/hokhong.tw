@@ -105,7 +105,7 @@ const pageTitleTail = tradeHeading ? `${kindWord}批發價格表` : titleTail;
 // 彰化花卉：正式名稱沒有「拍賣市場」，寫成「市場拍賣行情」；品名取最近交易日到貨量前三名。
 const flowerTop = (day?.items ?? []).filter((x) => x.price > 0 && x.volume > 0).sort((a, b) => b.volume - a.volume).slice(0, 3).map((x) => x.name);
 const TITLE_V2 = {
-  'n04-109': { head: '台北第一果菜市場交易行情', tail: '蔬菜批發價格表、今日到貨', desc: '台北第一果菜市場今日交易行情' },
+  // n04-109（台北一）2026-12-22 用戶裁示改回原標題：12-06 上線後每日曝光 176→78→44，同期沒改的市場頁持平。兩週後複看。
   'n04-900': { head: '屏東果菜市場交易行情', tail: '和生路蔬菜批發價格表', desc: '屏東果菜市場（和生路）今日交易行情' },
   'n04-338': { head: '桃農批發市場交易行情', tail: '桃農綜合農產品批發市場蔬菜價格', desc: '桃農綜合農產品批發市場今日交易行情' },
   'n06-514': { head: '彰化花卉市場拍賣行情', tail: `${flowerTop.length === 3 ? flowerTop.join('、') : '各花種'}每把價格`, desc: '彰化花卉市場（田尾）今日拍賣行情' },
