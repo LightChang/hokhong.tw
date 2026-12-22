@@ -47,7 +47,8 @@ Actions 每次都是全新的機器，所以資料放在 release：
 ## 農業部來源由 tw8 代抓（2026-10-28 起）
 
 2026-10-22 起 `data.moa.gov.tw`、`amis.afa.gov.tw` 只讓台灣 IP 連，GitHub runner 一律連不上
-（`fetch failed`／`connect ETIMEDOUT`）。`run.mjs` 裡標 `moa: true` 的來源改由 **tw8**（台灣主機，站主的代抓 session）抓：
+（`fetch failed`／`connect ETIMEDOUT`）。`run.mjs` 裡標 `moa: true` 的來源改由 **tw8**（台灣主機，站主的代抓 session）抓。
+2026-12-09 起臺中市的 `newdatacenter.taichung.gov.tw`（`taichung-retail`，零售訪價）也擋境外，同樣改由 tw8 抓：
 
 1. tw8 每天台北 04:05 跑（約 4 分鐘），打包成 `moa-raw.tar.gz` 上傳到 `data-current`（覆蓋，跟 `current.tar.gz` 並存）。
    上傳成功後送 `gh api repos/LightChang/hokhong.tw/dispatches -f event_type=deploy` 觸發 daily.yml（2026-11-25 起；

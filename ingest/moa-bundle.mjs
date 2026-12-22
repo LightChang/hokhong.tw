@@ -33,6 +33,8 @@ const files = [];
 for (const id of SINGLE) if (await exists(`${RAW}/${id}.json.gz`)) files.push(`${RAW}/${id}.json.gz`);
 const tap = (await readdir(join(ROOT, RAW, 'tap-trans')).catch(() => [])).filter((f) => f.endsWith('.json.gz')).sort().slice(-TAP_FILES);
 files.push(...tap.map((f) => `${RAW}/tap-trans/${f}`));
+const retail = (await readdir(join(ROOT, RAW, 'taichung-retail')).catch(() => [])).filter((f) => f.endsWith('.json.gz')).sort().slice(-TAP_FILES);
+files.push(...retail.map((f) => `${RAW}/taichung-retail/${f}`));
 const since = new Date(Date.now() - FARM_DAYS * 86400_000).toISOString().slice(0, 10);
 for (const y of (await readdir(join(ROOT, RAW, 'farm-trans')).catch(() => [])).filter((d) => /^\d{4}$/.test(d))) {
   for (const f of (await readdir(join(ROOT, RAW, 'farm-trans', y))).filter((f) => f.endsWith('.json.gz') && f.slice(0, 10) >= since)) {

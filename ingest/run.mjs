@@ -25,10 +25,11 @@ const CERT = 'ingest/certs/twca-secure-ssl-2023g3.pem';
 // 頻次：daily | weekly（週一）| monthly（每月 N 日）。時間一律台北時間。
 // critical: 來源是滾動視窗，漏跑會永久掉資料（見 ingest/SCHEDULE.md §1）
 // moa: 來源在 data.moa.gov.tw／amis.afa.gov.tw。2026-10-22 起只讓台灣 IP 連，由 tw8（台灣主機）代抓，
-//      見下方 MOA_SUPPLIED 與 ingest/moa-bundle.mjs
+//      見下方 MOA_SUPPLIED 與 ingest/moa-bundle.mjs。
+//      臺中市 newdatacenter.taichung.gov.tw 2026-12-09（台北）起同樣擋境外，taichung-retail 也走這條。
 export const jobs = [
   { id: 'tap-trans', freq: 'daily', at: 2, critical: true, moa: true, args: ['ingest/sources/moa-reference.mjs', 'tap-trans'] },
-  { id: 'taichung-retail', freq: 'daily', at: 2, critical: true, args: ['ingest/sources/retail.mjs', 'taichung-retail'], cert: true },
+  { id: 'taichung-retail', freq: 'daily', at: 2, critical: true, moa: true, args: ['ingest/sources/retail.mjs', 'taichung-retail'], cert: true },
   // 近 60 天缺的補、最近 7 天覆寫（理由見 farm-trans.mjs 檔頭）
   { id: 'farm-trans', freq: 'daily', at: 2, moa: true, args: ['ingest/sources/farm-trans.mjs', '--recent', '60', '--refetch-days', '7'] },
   { id: 'origin-price', freq: 'daily', at: 2, moa: true, args: ['ingest/sources/moa-reference.mjs', 'origin-price'] },
