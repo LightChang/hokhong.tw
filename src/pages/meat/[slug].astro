@@ -1,4 +1,5 @@
 ---
+import { retailWhen, retailWhenLabel } from '../../lib/retail-when.mjs';
 import FeedbackLink from '../../components/FeedbackLink.astro';
 import SiteNav from '../../components/SiteNav.astro';
 import Base from '../../layouts/Base.astro';
@@ -61,7 +62,7 @@ const cutName = (c) => (cuts.length > 1 ? c.column : doc.item.replace(/（.*/, '
 const faq = [
   mainCut && {
     q: `${doc.item.replace(/（.*/, '')}一斤多少錢？`,
-    a: `台中公有零售市場${mainCut.week != null ? '這週' : '最近'}${cutName(mainCut)}每台斤 ${mainCut.week ?? mainCut.perCatty} 元`
+    a: `台中公有零售市場${retailWhen(mainCut)}${cutName(mainCut)}每台斤 ${mainCut.week ?? mainCut.perCatty} 元`
       + (mainCut.buy
         ? `，${mainCut.buy.cheap} 元以下就算便宜、平常約 ${mainCut.buy.usual} 元。`
         : `，常見 ${mainCut.p25}–${mainCut.p75} 元。`)
@@ -129,7 +130,7 @@ const crumbs = [{ name: '肉蛋', path: '/meat/' }, { name: doc.item, path: `/me
         {mainCut?.buy ? (
           // 有買點：主數字是這週攤價，下面一行是「幾元以下可買」（跟蔬果同一套，transform/retail-buy.mjs）
           <div class="kpi">
-            <div class="k">台中攤價（這週{cuts.length > 1 ? `・${mainCut.column}` : ''}）</div>
+            <div class="k">台中攤價（{retailWhenLabel(mainCut)}{cuts.length > 1 ? `・${mainCut.column}` : ''}）</div>
             <div class={`v ${mainCut.verdict === 'cheap' ? 'down' : mainCut.verdict === 'pricey' ? 'up' : ''}`}>{mainCut.week ?? mainCut.perCatty}</div>
             <div class="d">元/台斤 · <strong>{mainCut.buy.cheap} 以下可買</strong> · 平常 {mainCut.buy.usual}</div>
           </div>

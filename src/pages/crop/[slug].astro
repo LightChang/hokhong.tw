@@ -1,4 +1,5 @@
 ---
+import { retailWhen, retailWhenLabel } from '../../lib/retail-when.mjs';
 import FeedbackLink from '../../components/FeedbackLink.astro';
 import { tcUnit } from '../../lib/unit.mjs';
 import SiteNav from '../../components/SiteNav.astro';
@@ -287,7 +288,7 @@ const faq = [
   doc.tcType !== 'N06' && (doc.retail || ld) && {
     q: `${doc.name}一斤多少錢？`,
     a: doc.retail
-      ? `台中公有零售市場${doc.retail.week != null ? '這週' : '最近'}每台斤 ${retailNow} 元`
+      ? `台中公有零售市場${retailWhen(doc.retail)}每台斤 ${retailNow} 元`
         + (doc.retail.buy
           ? `，${doc.retail.buy.cheap} 元以下就算便宜、平常約 ${doc.retail.buy.usual} 元。`
           : doc.retail.p25 != null ? `，常見 ${doc.retail.p25}–${doc.retail.p75} 元。` : '。')
@@ -447,7 +448,7 @@ const crumbs = [{ name: '找食材', path: '/crop/' }, { name: doc.name, path: `
         {doc.retail?.buy ? (
           // 有買點的品項：主數字是這週攤價，下面一行是「幾元以下可以買」（站主 2026-10-28）
           <div class="kpi">
-            <div class="k">台中攤價（這週）</div>
+            <div class="k">台中攤價（{retailWhenLabel(doc.retail)}）</div>
             <div class={`v ${VERDICT_CLASS[doc.retail.verdict] ?? ''}`}>{retailNow}</div>
             <div class="d">
               元/台斤 · <strong>{doc.retail.buy.cheap} 以下可買</strong> · 平常 {doc.retail.buy.usual}

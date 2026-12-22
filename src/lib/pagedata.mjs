@@ -1,5 +1,6 @@
 // 讀 transform/emit-page.mjs 產出的 per-page JSON。
 // build 期間只做讀檔，不查 DuckDB（理由見 transform/STORAGE.md §1）。
+import { retailWhen } from './retail-when.mjs';
 import { readFile, readdir } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -187,7 +188,7 @@ export const buyerLine = (doc, ld) => {
   const r = doc.retail;
   const now = r?.week ?? r?.perCatty;
   if (r && now != null) {
-    out.push(`台中公有市場攤子上${r.week != null ? '這週' : '最近'}一台斤 ${now} 元`
+    out.push(`台中公有市場攤子上${retailWhen(r)}一台斤 ${now} 元`
       + (!r.buy ? ''
         : r.verdict === 'cheap' ? `，已在 ${r.buy.cheap} 元以下的便宜價位`
         : r.verdict === 'pricey' ? `，比平常的 ${r.buy.usual} 元貴，${r.buy.cheap} 元以下才算便宜`
