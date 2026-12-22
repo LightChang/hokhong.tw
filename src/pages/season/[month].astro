@@ -131,6 +131,7 @@ const nowMonth = sd.months.find((x) => x.isDataMonth)?.month;
       <p class="fs-meta">
         {!isNow && nowMonth && <><a href={`/season/${nowMonth}/`}>這個月（{nowMonth} 月）當季蔬果現在便宜嗎 →</a> · </>}
         <a href={`/season/${prevM}/`}>← {prevM} 月當季</a> · <a href={`/season/${nextM}/`}>{nextM} 月當季 →</a>
+        {[12, 1, 2].includes(m) && <> · <a href="/festival/cny/">過年菜價：年菜食材現在多少錢 →</a></>}
       </p>
     </div>
 

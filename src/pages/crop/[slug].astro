@@ -14,7 +14,7 @@ import Faq from '../../components/Faq.astro';
 import { CATTY_KG, fmtNum } from '../../lib/unit.mjs';
 import { festivalFlower } from '../../lib/pagedata.mjs';
 import { cropSlugs, crop, typhoon, festival, volumePrice, cropProfile, cropVariety, marketRest, SWING_TEXT, marketGeo, marketNames, price, pct, volume, roc, dirClass, ymLabel,
-         verdict, changeWord, compareWord, cattyPrice, seasonText, seasonData, latestDayPrice, shortDate, xunText,
+         verdict, changeWord, compareWord, cattyPrice, seasonText, seasonData, solidDayPrice, shortDate, xunText,
          seasonYoy, seasonYoyText, rankText, levelClass, buyerLine, cropStorage } from '../../lib/pagedata.mjs';
 import { aliasShow } from '../../lib/search.mjs';
 
@@ -29,8 +29,8 @@ const doc = await crop(slug);
 const tu = tcUnit(doc.tcType);
 const v = verdict(doc.change?.changePct);
 const season = seasonText(doc);
-// 標題與摘要的「{日期} 每公斤 X 元」：最近一個有成交的交易日、全國加權均價（與 /today/ 同一個數字）
-const ld = latestDayPrice(doc.daily90);
+// 標題與摘要的「{日期} 每公斤 X 元」：最近一個成交量夠的交易日、全國加權均價
+const ld = solidDayPrice(doc.daily90);
 const ldMd = ld ? shortDate(ld.date, doc.lastDate) : '';
 // 頁首第二段：一台斤多少、跟上週比、台中攤價與買點（家庭採買的查詢，2026-12-04）
 const bl = buyerLine(doc, ld);
@@ -412,7 +412,7 @@ const crumbs = [{ name: '找食材', path: '/crop/' }, { name: doc.name, path: `
           但搜尋引擎的摘要、生成引擎的引用、螢幕閱讀器都需要一個不必自己拼的句子。 */}
       <p class="sr-only">{answer}</p>
       {/* 2026-10-04：「X 現在貴不貴」「今日 X 價格」的人要的答案放第一句、看得見（AEO.md sr-only 規則的例外，
-          用戶當面指示）。數字與 title／description 同一份（latestDayPrice、doc.change），不另算。 */}
+          用戶當面指示）。數字與 title／description 同一份（solidDayPrice、doc.change），不另算。 */}
       {ld && (
         <p class="answer">
           {doc.name}價格：{ldMd} 全國批發均價{tu.per} <strong>{price(ld.price)} 元</strong>。
@@ -731,7 +731,7 @@ const crumbs = [{ name: '找食材', path: '/crop/' }, { name: doc.name, path: `
                           : <>{f.name}前，{doc.name}的漲幅不明顯：{f.stat.samples} 個年份裡只有 {f.stat.affectedCount} 次比同時節明顯貴，不必提前搶。</>}
                       </p>
                     ))}
-                    <p class="note"><MethodLink to="why" /></p>
+                    <p class="note">{fesRows.some((f) => f.id === 'cny') && <><a href="/festival/cny/">過年菜價：年菜食材現在多少錢</a> · </>}<MethodLink to="why" /></p>
                   </div>
                 )}
                 {doc.chain?.comparable && (

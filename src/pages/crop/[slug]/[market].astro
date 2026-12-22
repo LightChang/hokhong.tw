@@ -5,8 +5,9 @@ import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import MethodLink from '../../../components/MethodLink.astro';
 import PriceLine from '../../../components/PriceLine.astro';
 import FeedbackLink from '../../../components/FeedbackLink.astro';
-import { tcUnit } from '../../../lib/unit.mjs';
-import { cropMarketSlugs, cropMarket, crop, marketSlugs, marketNames, price, volume, roc, tcLabel, ymLabel, latestDayPrice, shortDate, compareWord, xunText, cmNorm } from '../../../lib/pagedata.mjs';
+import { tcUnit, CATTY_KG, fmtNum } from '../../../lib/unit.mjs';
+import buyerPages from '../../../../overrides/crop-market-buyer.json';
+import { cropMarketSlugs, cropMarket, crop, marketSlugs, marketNames, price, volume, roc, tcLabel, ymLabel, latestDayPrice, solidDayPrice, buyerLine, shortDate, compareWord, xunText, cmNorm } from '../../../lib/pagedata.mjs';
 
 export async function getStaticPaths() {
   const slugs = await cropMarketSlugs();
@@ -16,6 +17,7 @@ export async function getStaticPaths() {
   });
 }
 
+const BUYER_PAGES = new Set(buyerPages.pages);
 const { slug, market } = Astro.params;
 const doc = await cropMarket(`${slug}-${market}`);
 const parent = await crop(slug).catch(() => null);
@@ -75,7 +77,7 @@ const siblings = (parent?.markets ?? [])
 
 // 主從關係（2026-10-04）：「小黃瓜批發價格」這類全國查詢常落在台北一這種市場子頁，跟全國品項頁互搶。
 // 頁首先給全國的答案（數字與全國頁 title 同一份），再連回全國頁；這頁講的是單一市場。
-const natLd = parent ? latestDayPrice(parent.daily90) : null;
+const natLd = parent ? solidDayPrice(parent.daily90) : null;
 const mktLd = latestDayPrice(doc.daily90);
 // 這個市場「平常」比全國貴還是便宜（2026-11-15）：一天的差距常是雜訊，頁首補常態。
 // 結論由 transform/cm-norm.mjs 算好（門檻與理由在那支的註解，白話口徑在 /about/#m-crop-market），
@@ -103,6 +105,16 @@ const normText = norm && (() => {
     : '';
   return `${head}${body}${rank}。`;
 })();
+// 「香菜價格」「大白菜一顆多少錢」這類不帶地名的查詢，Google 仍常給市場子頁（2026-11-23～12-20 約 2,900 次曝光、
+// 排名多在 4–10、幾乎沒人點）：摘要只講該市場月均價，答不到「一斤多少」。2026-12-22 起對名單上的頁
+// 摘要改成先給全國一台斤多少、頁首補一台斤與攤價；標題照 2026-10-31 裁示不動，沒列的同型頁當對照。
+const wantsBuyer = BUYER_PAGES.has(`${slug}/${doc.marketCode}`) && natLd && doc.tcType !== 'N06';
+const natBuyer = wantsBuyer ? buyerLine(parent, natLd) : '';
+const buyerDesc = wantsBuyer
+  ? `${doc.name}價格 ${shortDate(natLd.date, parent.lastDate)}：全國批發一台斤約 ${fmtNum(natLd.price * CATTY_KG)} 元（每公斤 ${price(natLd.price)} 元）`
+    + `${parent.change ? `，${compareWord('近三年同期', parent.change.changePct)}` : ''}。`
+    + `${mktLd ? `${mktName} ${shortDate(mktLd.date, doc.lastDate)} 每公斤 ${price(mktLd.price)} 元，` : ''}另有近 90 天走勢與各市場價差。`
+  : null;
 const answer = [
   `${doc.name}在${mktName}批發市場`,
   latest?.price != null ? `最新月均價 ${price(latest.price)} ${tu.price}（${ymLabel(latest.ym)}）` : '最近沒有月均價資料',
@@ -123,11 +135,11 @@ const crumbs = [
       落在子頁 4,219 次曝光、全國頁只 766 次——子頁搶了全國頁的查詢。2026-10-31 站主核可改回。
       自動優化不得再把品項移到地名前面。 */}
   title={`${place}${doc.name}價格｜${mktSearch}批發行情與近 90 天走勢 — 好康`}
-  description={latest?.price != null
+  description={buyerDesc ?? (latest?.price != null
     ? `${doc.name}在${mktName}最新月均價 ${price(latest.price)} ${tu.price}`
       + `${gap != null ? `，比全國同月${gap > 0 ? '高' : '低'} ${Math.abs(gap)}%` : ''}。`
       + `近 90 天 ${doc.quality.days90} 個交易日。`
-    : `${doc.name}在${mktName}的批發行情走勢，並與全國均價對照。`}
+    : `${doc.name}在${mktName}的批發行情走勢，並與全國均價對照。`)}
   noindex={!doc.quality.indexable}
   lastDate={roc(doc.lastDate)}
   bare={true}
@@ -154,7 +166,7 @@ const crumbs = [
       {natLd && (
         <p class="answer">
           全國{doc.name} {shortDate(natLd.date, parent.lastDate)} 批發均價{tu.per} <strong>{price(natLd.price)} 元</strong>
-          {parent.change ? `，${xunText(parent.change.xun)}${compareWord('近三年同期', parent.change.changePct)}` : ''}。
+          {parent.change ? `，${xunText(parent.change.xun)}${compareWord('近三年同期', parent.change.changePct)}` : ''}。{natBuyer}
           <a href={`/crop/${slug}/`}>{doc.name}價格：看全國批發價與各地價差 →</a>
         </p>
       )}
