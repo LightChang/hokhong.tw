@@ -14,6 +14,7 @@
 // 價格鏈為什麼只有少數品項」全部從它讀。那些數字每天都會變，寫死在 .astro 裡隔天就是錯的。
 //
 // 用法：node transform/emit-page.mjs [--report]
+import { solidDay, throughSolidDay } from '../src/lib/solid-day.mjs';
 import { mkdir, writeFile, rm, readFile, readdir } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { join } from 'node:path';
@@ -342,7 +343,7 @@ async function main() {
   // （甘藍當日 1.70 倍 → 1.18 倍，實測 2026-09-26）。門檻是設計常數，不隨資料變。
   const MIN_SHARE = 0.05;
   function marketsDayOf(c) {
-    const rows = c.daily ?? [];
+    const rows = throughSolidDay(c.daily);   // 週一只剩幾個小市場時退到前一個夠量的日子，跟頁首全國價同一天（solid-day.mjs）
     if (!rows.length) return null;
     const day = rows.reduce((m, r) => (r.d > m ? r.d : m), rows[0].d);
     const onDay = rows.filter((r) => r.d === day && r.volume > 0 && r.price > 0);
@@ -630,7 +631,8 @@ async function main() {
       // （實測：宜蘭 9,600 公斤報 40.2 元 vs 台北一 176,372 公斤報 27.5 元）。
       marketsDay: marketsDayOf(c),
       daily90: c.daily ?? [],
-      kline: c.kline ?? { month: [], week: [] },
+      // 這週只有休市日零星成交時（週一）先不畫這根週 K，等夠量的日子進來再出現
+      kline: c.kline ? { ...c.kline, week: c.kline.week.filter((w) => w[0] <= (solidDay(c.daily) ?? last_date)) } : { month: [], week: [] },
       quality: { days90, volume90: rd(volume90, 0), years, score, indexable,
         indexBy, demand },
     };

@@ -57,7 +57,8 @@ for (const r of doc.daily90) {
 }
 // 走勢圖的日線（近 90 天每天的全國量加權均價與量）；沒有成交的日子不畫點
 const daily = [...dayMap].sort(([a], [b]) => a.localeCompare(b))
-  .filter(([, a]) => a.v > 0).map(([d, a]) => ({ d, a: +(a.pv / a.v).toFixed(2), v: a.v }));
+  .filter(([d, a]) => a.v > 0 && (!ld || d <= ld.date))   // 尾端休市日的零星成交不畫，圖上最後一點跟頁首同一天
+  .map(([d, a]) => ({ d, a: +(a.pv / a.v).toFixed(2), v: a.v }));
 
 // price 0 是來源雜訊，不是「很便宜」：實測全站只有兩列，都是屏東市、交易量 2–20 公斤。
 // 留著會讓「哪個市場最便宜」答出 0.0 元/公斤，而那是個機器可讀的假事實。

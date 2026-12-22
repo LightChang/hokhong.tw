@@ -46,9 +46,9 @@ const readJson = async (p, fb) => JSON.parse(await readFile(p, 'utf-8').catch((e
   throw e;
 }));
 
-// 一個品項最近一個有成交的日子，全國（各市場交易量加權）均價
+// 一個品項最近一個成交量夠的交易日，全國（各市場交易量加權）均價。週一休市的零星成交不算，判法見 solid-day.mjs；跟品項頁同一個數字
 function dayPrice(daily90) {
-  const rows = (daily90 ?? []).filter((r) => r.price > 0 && r.volume > 0);
+  const rows = throughSolidDay(daily90).filter((r) => r.price > 0 && r.volume > 0);
   if (!rows.length) return null;
   const d = rows.reduce((m, r) => (r.d > m ? r.d : m), rows[0].d);
   const on = rows.filter((r) => r.d === d);
@@ -124,7 +124,7 @@ export async function main() {
       const doc = await cropDoc(c.slug);
       const p = prof?.byCrop?.[`${c.tcType}|${c.plv3Key}`]?.season ?? null;
       const isNow = m === dataMonth;
-      const day = isNow ? dayPrice(throughSolidDay(doc.daily90)) : null;   // 週一休市的零星成交不當當期價
+      const day = isNow ? dayPrice(doc.daily90) : null;
       items.push({
         slug: c.slug, name: c.name, official: c.official, tcType: c.tcType, indexable: c.indexable,
         counties: [...counties].sort((a, b) => b[1] - a[1]).map(([k]) => k).slice(0, 3),

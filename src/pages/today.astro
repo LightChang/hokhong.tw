@@ -7,7 +7,7 @@ import SiteNav from '../components/SiteNav.astro';
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import MethodLink from '../components/MethodLink.astro';
-import { todayData, seasonData, listSource, marketDirectory, roc, price, changeWord, dirClass, crop, latestDayPrice, shortDate, buyerLine } from '../lib/pagedata.mjs';
+import { todayData, seasonData, listSource, marketDirectory, roc, price, changeWord, dirClass, crop, solidDayPrice, shortDate, buyerLine } from '../lib/pagedata.mjs';
 import { CATTY_KG, fmtNum } from '../lib/unit.mjs';
 import { searchKey, searchHints, SEARCH_NORM_JS } from '../lib/search.mjs';
 
@@ -24,13 +24,15 @@ const leadCrop = common[0]?.name;
 // GSC 2026-10-09～12-01：「高麗菜今日價格」「高麗菜價格」「今日高麗菜價格」「高麗菜一斤多少錢」都落在這頁，
 // 標題放查詢原字＋價格，頁首給一段高麗菜的答案（台斤、跟上週比、台中攤價），數字取品項頁同一份 JSON。
 const leadDoc = common[0] ? await crop(common[0].slug) : null;
-const leadLd = leadDoc ? latestDayPrice(leadDoc.daily90) : null;
+const leadLd = leadDoc ? solidDayPrice(leadDoc.daily90) : null;
 const leadLine = leadDoc ? buyerLine(leadDoc, leadLd) : '';
 const pageTitle = leadLd
   ? `今日菜價查詢：${leadCrop}今日價格每公斤 ${price(leadLd.price)} 元，蔬菜水果批發價`
   : `今日菜價查詢：${leadCrop ? `${leadCrop}等` : ''}蔬菜水果批發價`;
-const answer = `民國 ${roc(t.lastDate)} 全國批發加權均價：`
-  + common.map((r) => `${r.name} ${price(r.price)} 元/公斤`).join('、')
+// 價格是哪一天就標哪一天（2026-12-22）：週一休市時各品項退到前一個夠量的交易日，不能一律標全站最後交易日。
+const answerDate = common.map((r) => r.date).sort().at(-1) ?? t.lastDate;
+const answer = `民國 ${roc(answerDate)} 全國批發加權均價：`
+  + common.map((r) => `${r.name} ${price(r.price)} 元/公斤${r.date !== answerDate ? `（${md(r.date)}）` : ''}`).join('、')
   + `。下表列出 ${t.groups.map((g) => `${g.label} ${g.rows.length} 項`).join('、')}的最近交易日價格與跟常年同旬比。`;
 const crumbs = [{ name: '今日菜價', path: '/today/' }];
 // 各批發市場今天的行情（pm 2026-12-05：/today/ 連到各市場頁，承接「XX 果菜市場行情」）

@@ -19,6 +19,7 @@
 //   { lastDate, byFestival: { cny|qingming|zhongyuan|mothers: { name, label, flowers: [...] } }, byCrop: { <plv3_key>: { <id>: {...} } } }
 //
 // 用法：node transform/festival-flower.mjs（要在 emit-page 之後，才讀得到花卉品項頁的最近價格）
+import { throughSolidDay } from '../src/lib/solid-day.mjs';
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -114,9 +115,9 @@ async function main() {
       const crop = cropByKey.get(key);
       if (listed && crop) {
         const doc = await readFile(join(PAGE, 'crop', `${crop.slug}.json`), 'utf-8').then(JSON.parse).catch(() => null);
-        // 最近一個有成交的交易日（跟品項頁 h1 下那句同一個數字）
+        // 最近一個成交量夠的交易日（跟品項頁 h1 下那句同一個數字）
         const dayMap = new Map();
-        for (const r of doc?.daily90 ?? []) {
+        for (const r of throughSolidDay(doc?.daily90)) {
           if (!(r.price > 0 && r.volume > 0)) continue;
           const a = dayMap.get(r.d) ?? { pv: 0, v: 0 };
           a.pv += r.price * r.volume; a.v += r.volume; dayMap.set(r.d, a);

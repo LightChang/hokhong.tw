@@ -149,8 +149,8 @@ export const shortDate = (iso, ref) => {
   return `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
 };
 
-// 品項最近一個有成交的交易日、全國（各市場交易量加權）均價。規則與 transform/season-today.mjs 的 dayPrice 相同。
-// 單一市場的價與 /today/ 用這個；/today/ 在實驗中（到 2026-12-30），之後再一起換成 solidDayPrice。
+// 最近一個有成交的交易日、各市場交易量加權均價。只給單一市場的價用；對外講全國價一律用下面的 solidDayPrice
+// （與 transform/season-today.mjs 的 dayPrice 同一規則，標題、摘要、品項頁、/today/ 講同一個數字）。
 export const latestDayPrice = (daily90) => {
   const rows = (daily90 ?? []).filter((r) => r.price > 0 && r.volume > 0);
   if (!rows.length) return null;
