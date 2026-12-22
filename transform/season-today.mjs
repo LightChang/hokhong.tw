@@ -18,6 +18,7 @@
 //
 // 產出 data/page/season.json、data/page/today.json。
 // 用法：node transform/season-today.mjs（要在 emit-page、crop-profile、animal 之後）
+import { throughSolidDay } from '../src/lib/solid-day.mjs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { join } from 'node:path';
@@ -123,7 +124,7 @@ export async function main() {
       const doc = await cropDoc(c.slug);
       const p = prof?.byCrop?.[`${c.tcType}|${c.plv3Key}`]?.season ?? null;
       const isNow = m === dataMonth;
-      const day = isNow ? dayPrice(doc.daily90) : null;
+      const day = isNow ? dayPrice(throughSolidDay(doc.daily90)) : null;   // 週一休市的零星成交不當當期價
       items.push({
         slug: c.slug, name: c.name, official: c.official, tcType: c.tcType, indexable: c.indexable,
         counties: [...counties].sort((a, b) => b[1] - a[1]).map(([k]) => k).slice(0, 3),

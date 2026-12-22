@@ -1,5 +1,6 @@
 // 讀 transform/emit-page.mjs 產出的 per-page JSON。
 // build 期間只做讀檔，不查 DuckDB（理由見 transform/STORAGE.md §1）。
+import { dayVolumes, solidFloor, throughSolidDay } from './solid-day.mjs';
 import { retailWhen } from './retail-when.mjs';
 import { readFile, readdir } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
@@ -148,8 +149,8 @@ export const shortDate = (iso, ref) => {
   return `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
 };
 
-// 品項最近一個有成交的交易日、全國（各市場交易量加權）均價。規則與 transform/season-today.mjs 的 dayPrice 相同，
-// 標題、摘要與 /today/ 講同一個數字。
+// 品項最近一個有成交的交易日、全國（各市場交易量加權）均價。規則與 transform/season-today.mjs 的 dayPrice 相同。
+// 單一市場的價與 /today/ 用這個；/today/ 在實驗中（到 2026-12-30），之後再一起換成 solidDayPrice。
 export const latestDayPrice = (daily90) => {
   const rows = (daily90 ?? []).filter((r) => r.price > 0 && r.volume > 0);
   if (!rows.length) return null;
@@ -158,17 +159,16 @@ export const latestDayPrice = (daily90) => {
   const vol = on.reduce((s, r) => s + r.volume, 0);
   return { date: d, price: +(on.reduce((s, r) => s + r.price * r.volume, 0) / vol).toFixed(1), volume: Math.round(vol) };
 };
+// 對外講「全國均價」用這個：最近一天成交量太少（週一多數市場休市）就退到前一個夠量的日子，判法見 solid-day.mjs。
+export const solidDayPrice = (daily90) => latestDayPrice(throughSolidDay(daily90));
 // 「跟上週比」的上週那一天：最近交易日往前 7 天當天或更早、最多再退 6 天的最後一個交易日。
 // 與市場頁比價單（transform/emit-page.mjs 的 WOW_BACK／WOW_SLACK）同一規則，只是換成全國加權。
 // 兩天的全國到貨量都要有近 90 天每日中位數的一半以上才比：週一與休市隔天常只有一兩個市場成交
 // （2026-11 實測高麗菜、大白菜週一只有中位數的 35–47%，資料當天只進一個市場時 1–8%），拿那種日子比會報出假的「便宜 40%」。
-const SOLID_DAY = 0.5;
 export const weekAgoDayPrice = (daily90, ld) => {
   if (!ld) return null;
-  const vol = new Map();
-  for (const r of daily90 ?? []) if (r.price > 0 && r.volume > 0) vol.set(r.d, (vol.get(r.d) ?? 0) + r.volume);
-  const vs = [...vol.values()].sort((a, b) => a - b);
-  const floor = (vs[Math.floor(vs.length / 2)] ?? 0) * SOLID_DAY;
+  const vol = dayVolumes(daily90);
+  const floor = solidFloor(vol);
   if (!(ld.volume >= floor)) return null;
   const shift = (iso, n) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
   const [hi, lo] = [shift(ld.date, -7), shift(ld.date, -13)];
