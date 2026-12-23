@@ -11,19 +11,21 @@
 // 盛產表的作物名對到站上品項的規則跟 emit-page 的「當季」標籤同一套（overrides/season-name-map.json）。
 //
 // 每個月的表：
-//   資料所在的月份（全站最後交易日的月份）：最近交易日的全國批發價、最近完整旬跟近三年同旬比、台中零售
+//   這個月（台北日曆月，src/lib/season-month.mjs）：最近交易日的全國批發價、最近完整旬跟近三年同旬比、台中零售
+//   下個月（每月 16 日起）：同上，另外多給往年那個月的均價——換月前就有人查，頁面要先有內容
 //   其他月份：往年這個月的全國批發均價（crop-profile 同一段完整年、至少 MIN_YEARS 年有量才給）、
 //             一年裡最便宜的月份（crop-profile 算好的）
 // 算不出來的欄一律空著（頁面顯示「—」），不補估計值。
 //
 // 產出 data/page/season.json、data/page/today.json。
 // 用法：node transform/season-today.mjs（要在 emit-page、crop-profile、animal 之後）
+import { seasonMonths } from '../src/lib/season-month.mjs';
 import { throughSolidDay } from '../src/lib/solid-day.mjs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DATA, RAW, ROOT, connect, q } from './_db.mjs';
+import { DATA, RAW, ROOT, connect, q, today as taipeiToday } from './_db.mjs';
 
 const PAGE = join(DATA, 'page');
 const MIN_YEARS = 3;   // 往年同月均價至少要幾個完整年有量
@@ -64,7 +66,8 @@ export async function main() {
   const season = JSON.parse(gunzipSync(await readFile(join(RAW, 'peak-season-origin.json.gz'))).toString());
   const seasonNameMap = (await readJson(join(ROOT, 'overrides', 'season-name-map.json'), { names: {} })).names ?? {};
   const lastDate = idx.lastDate;
-  const dataMonth = Number(lastDate.slice(5, 7));
+  // 欄位名 dataMonth 沿用（導覽列、首頁、/cheap/、/today/、品項頁都讀它）；2026-12-23 起是日曆月，不是最後交易日的月份
+  const { month: dataMonth, next: nextMonth } = seasonMonths(taipeiToday());
 
   // 盛產表作物名 → 站上官方名（規則同 emit-page 的 seasonNamesOf）
   const namesOf = (row) => {
@@ -123,8 +126,8 @@ export async function main() {
       const { c } = byOfficial.get(official);
       const doc = await cropDoc(c.slug);
       const p = prof?.byCrop?.[`${c.tcType}|${c.plv3Key}`]?.season ?? null;
-      const isNow = m === dataMonth;
-      const day = isNow ? dayPrice(doc.daily90) : null;
+      const hasNow = m === dataMonth || m === nextMonth;
+      const day = hasNow ? dayPrice(doc.daily90) : null;
       items.push({
         slug: c.slug, name: c.name, official: c.official, tcType: c.tcType, indexable: c.indexable,
         counties: [...counties].sort((a, b) => b[1] - a[1]).map(([k]) => k).slice(0, 3),
@@ -132,25 +135,25 @@ export async function main() {
         share: p?.share?.[m] ?? null,
         typical: typicalOf(doc, m),
         cheapestMonth: p?.cheapestMonth ? { month: p.cheapestMonth.month, label: p.cheapestMonth.label } : null,
-        now: isNow ? {
+        now: hasNow ? {
           price: day?.price ?? null, date: day?.date ?? null,
           changePct: doc.change?.changePct ?? null, baseline3y: doc.change?.baseline3y ?? null,
           retail: doc.retail?.perCatty ?? null,
         } : null,
       });
     }
-    // 資料月：比常年便宜的排前面（當季又便宜才是真的該買）；其他月：這個月量佔比高的排前面
+    // 這個月：比常年便宜的排前面（當季又便宜才是真的該買）；其他月：這個月量佔比高的排前面
     items.sort(m === dataMonth
       ? (a, b) => (a.now.changePct ?? Infinity) - (b.now.changePct ?? Infinity) || (b.share ?? 0) - (a.share ?? 0)
       : (a, b) => (b.share ?? -1) - (a.share ?? -1) || a.name.localeCompare(b.name, 'zh-Hant'));
     months.push({
-      month: m, isDataMonth: m === dataMonth,
+      month: m, isDataMonth: m === dataMonth, isNextMonth: m === nextMonth,
       fruit: items.filter((x) => x.tcType === 'N05'),
       veg: items.filter((x) => x.tcType === 'N04'),
     });
   }
   const seasonDoc = {
-    lastDate, dataMonth, xun: (await readJson(join(PAGE, 'cheap-now.json'), {})).targetXun ?? null,
+    lastDate, dataMonth, nextMonth, xun: (await readJson(join(PAGE, 'cheap-now.json'), {})).targetXun ?? null,
     typicalYears: years, minYears: MIN_YEARS,
     source: '農業部農糧署 農產品盛產月份及產地資訊（盛產表）；價格為農產品交易行情',
     months,
@@ -225,7 +228,7 @@ export async function main() {
   await writeFile(join(PAGE, 'today.json'), JSON.stringify(today));
   const now = months[dataMonth - 1];
   console.error(`當季：${months.map((x) => `${x.month}月 ${x.fruit.length}果${x.veg.length}菜`).join('、')}`
-    + ` | 資料月 ${dataMonth} 月有今日價 ${[...now.fruit, ...now.veg].filter((x) => x.now.price != null).length} 項`
+    + ` | 這個月 ${dataMonth} 月（下個月先準備：${nextMonth ?? '16 日起'}）有今日價 ${[...now.fruit, ...now.veg].filter((x) => x.now.price != null).length} 項`
     + ` | 今日菜價 ${today.groups.map((g) => `${g.label} ${g.rows.length}`).join('、')}`
     + ` | 佐料 ${today.condiments.rows.length}/${CONDIMENTS.length} 項（到貨量可比 ${today.condiments.rows.filter((r) => r.volPct != null).length}）`);
 }

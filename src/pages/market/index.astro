@@ -3,7 +3,7 @@ import FeedbackLink from '../../components/FeedbackLink.astro';
 import SiteNav from '../../components/SiteNav.astro';
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import { siteIndex, marketNames, marketRest, MIX_TEXT, roc, TC_LABEL, restDate } from '../../lib/pagedata.mjs';
+import { siteIndex, market, marketNames, marketRest, MIX_TEXT, roc, price, volume, shortDate, TC_LABEL, restDate } from '../../lib/pagedata.mjs';
 
 const idx = await siteIndex();
 // 名稱與座標讀對照表 overrides/market-names.json（見 pagedata.mjs marketNames）
@@ -21,10 +21,35 @@ const groups = ['N04', 'N05', 'N06'].map((tc) => ({
 })).filter((g) => g.items.length);
 // 同一份資料交給 <Base crumbs>（BreadcrumbList）與畫面上的 <Breadcrumbs>
 const crumbs = [{ name: '市場', path: '/market/' }];
+
+// 熱門市場最近交易日行情（2026-12-23）：Bing「台北果菜市場交易行情（查詢）」「台北一市…」「溪湖…查詢」都落在這頁、
+// 有曝光沒點擊，原本頁首只有定位鈕與休市說明，答不到。順序照查詢量：台北一市、二市（蔬菜、水果各一列）、溪湖、其他。
+// 數字全部是 /market/<市場>/ 同一份 latestDay（emit-page），每列標自己的交易日——各市場休市日不同，最近一天不一定同一天。
+// 名單是設計常數；市場頁不存在或不可收錄就跳過那列。
+const HOT = [['109', 'N04'], ['109', 'N05'], ['104', 'N04'], ['104', 'N05'], ['514', 'N04'], ['400', 'N04'], ['241', 'N04'], ['648', 'N04'], ['220', 'N04'], ['800', 'N04']];
+const ALIAS = { 109: '台北一市', 104: '台北二市' };   // 查詢用的簡稱，跟正式名稱並列
+const hot = (await Promise.all(HOT.map(async ([code, tc]) => {
+  const m = idx.markets.find((x) => x.code === code && x.tcType === tc && x.indexable);
+  if (!m) return null;
+  const doc = await market(m.slug);
+  const day = doc.latestDay;
+  const items = (day?.items ?? []).filter((x) => x.price > 0 && x.volume > 0).sort((a, b) => b.volume - a.volume);
+  if (!items.length) return null;
+  return {
+    code, slug: m.slug, kind: TC_LABEL[tc], name: marketNames(code, tc, m.name).title, alias: ALIAS[code] ?? null,
+    date: day.date, md: shortDate(day.date, idx.lastDate), volume: doc.daily.find((x) => x.d === day.date)?.volume ?? null,
+    count: day.items.length, top: items.slice(0, 4),
+  };
+}))).filter(Boolean);
+const topText = (r, n) => r.top.slice(0, n).map((x) => `${x.name} ${price(x.price)} 元`).join('、');
+const tp = hot.filter((r) => r.alias);
+const nMkt = new Set(idx.markets.filter((m) => m.indexable).map((m) => `${m.tcType === 'N06' ? 'F' : 'P'}${m.code}`)).size;
+const descLead = tp[0] ? `${tp[0].alias} ${tp[0].md} ${topText(tp[0], 2)}（每公斤）；` : '';
+const h1 = '果菜市場交易行情查詢';
 ---
 <Base
-  title="全台果菜批發市場價格查詢｜台北、台中、高雄各市場行情與休市日 — 好康 hó-khang"
-  description="農糧署輔導的行情報導站清單，含台北、台中、高雄等地的果菜批發市場：各市場價格、到多少貨、當旬什麼比常年便宜，以及接下來哪幾天休市。"
+  title="果菜市場交易行情查詢｜台北一市、二市、溪湖、台中等全台批發市場 — 好康"
+  description={`台北果菜市場交易行情：${descLead}溪湖、台中、三重、西螺、板橋、高雄等 ${nMkt} 個批發市場最近交易日各品項價格、到貨量與休市日。`}
   lastDate={roc(idx.lastDate)}
   bare={true}
   crumbs={crumbs}
@@ -40,9 +65,50 @@ const crumbs = [{ name: '市場', path: '/market/' }];
 
     <div>
       <Breadcrumbs crumbs={crumbs} />
-      {/* 標題不顯示在畫面上：導覽列已經說明你在哪一頁，內容直接開始。
-          h1 仍留在 DOM（sr-only）給搜尋引擎與螢幕閱讀器。 */}
-      <h1 class="sr-only">批發市場</h1>
+      <h1>{h1}</h1>
+      {tp.length > 0 && (
+        <p class="answer">
+          {tp.filter((r) => r.kind === '蔬菜').map((r, k, a) => <><a href={`/market/${r.slug}/`}>{r.alias}</a> {r.md} 每公斤{topText(r, 2)}{k < a.length - 1 ? '；' : '。'}</>)}
+        </p>
+      )}
+    </div>
+
+    {hot.length > 0 && (
+      <section class="fs-sec" aria-labelledby="hot-hd">
+        <h2 id="hot-hd">台北一市、二市與熱門市場最近交易日行情</h2>
+        <table class="tbl" aria-labelledby="hot-hd">
+          <thead>
+            <tr>
+              <th scope="col">市場</th>
+              <th scope="col" class="num hide-sm">交易日</th>
+              <th scope="col" class="num hide-sm">到貨</th>
+              <th scope="col" class="hide-sm">到貨最多的品項（元/公斤）</th>
+            </tr>
+          </thead>
+          <tbody>
+            {hot.map((r) => (
+              <tr>
+                <th scope="row">
+                  <a class="mkt-link" href={`/market/${r.slug}/`}>{r.name}{r.kind}行情</a>
+                  <span class="sub">
+                    {r.alias && <><span class="g">{r.alias}</span> · </>}<span class="g only-sm">{r.md} 到貨 {volume(r.volume)} ·</span> <span class="g">全部 {r.count} 項</span>
+                  </span>
+                  <span class="sub only-sm">
+                    {r.top.map((x, k) => <span class="nb">{x.name} {price(x.price)}{k < r.top.length - 1 ? '、' : <span class="u"> 元/公斤</span>}</span>)}
+                  </span>
+                </th>
+                <td class="num tabular hide-sm">{r.md}</td>
+                <td class="num tabular hide-sm">{volume(r.volume)}</td>
+                <td class="dishes hide-sm">{r.top.map((x, k) => <span class="nb">{x.name} {price(x.price)}{k < r.top.length - 1 && '、'}</span>)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    )}
+
+    <div>
+      <h2>全台批發市場清單與休市日</h2>
       {/* 定位只在瀏覽器端算距離，座標不會送到任何地方（靜態站也沒有後端可送） */}
       <div class="list-tools" style="margin-top:0.75rem">
         <button type="button" id="near-me">📍 依距離排序</button>
@@ -173,3 +239,7 @@ const crumbs = [{ name: '市場', path: '/market/' }];
     });
   </script>
 </Base>
+
+<style>
+  .mkt-link { color: var(--color-link); }
+</style>

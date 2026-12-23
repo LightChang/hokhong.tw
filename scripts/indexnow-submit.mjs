@@ -3,7 +3,7 @@
 //
 // 這個站每天重建、1,400 多頁的價格每天都在動，**不能每天把整份 sitemap 丟出去**：
 // 那是洗版，而且對方也不會因此多爬。送的是兩種：
-//   1. 每天真的值得重爬的入口頁（首頁、榜單、颱風、清單頁、節日頁）
+//   1. 每天真的值得重爬的入口頁（首頁、榜單、颱風、清單頁、當季頁、節日頁）
 //   2. 這次部署**新出現**的網址（用「線上的舊 sitemap」與「dist 的新 sitemap」相減）
 // 相減要在部署之前算（部署後線上就是新的了），所以 daily.yml 分兩步：先算清單，上線後才送。
 //
@@ -32,7 +32,10 @@ const locs = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
 const hubs = async () => {
   const fixed = ['/', '/cheap/', '/crop/', '/market/', '/meat/', '/typhoon/', '/about/'];
   const fes = await readdir(join('dist', 'festival')).catch(() => []);
-  return [...fixed, ...fes.map((id) => `/festival/${id}/`)].map((p) => new URL(p, site).href);
+  // 當季：總表、這個月、每月 16 日起加下個月（data/page/season.json，跟頁面同一個判準）
+  const sd = await readFile(join('data', 'page', 'season.json'), 'utf-8').then(JSON.parse).catch(() => null);
+  const season = sd ? ['/season/', ...[sd.dataMonth, sd.nextMonth].filter(Boolean).map((m) => `/season/${m}/`)] : [];
+  return [...fixed, ...season, ...fes.map((id) => `/festival/${id}/`)].map((p) => new URL(p, site).href);
 };
 
 const localSitemap = async () => {

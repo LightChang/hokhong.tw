@@ -19,7 +19,8 @@ import { mkdir, writeFile, rm, readFile, readdir } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { connect, q, one, DATA, RAW, ROOT, num } from './_db.mjs';
+import { connect, q, one, DATA, RAW, ROOT, num, today as taipeiToday } from './_db.mjs';
+import { seasonMonths } from '../src/lib/season-month.mjs';
 import { INDEX_OUT, decideIndex, loadState, saveState } from './index-hysteresis.mjs';
 import { weekPrice, buyLine, retailNow, retailVerdict, retailPct } from './retail-buy.mjs';
 import { REGIONS, RETAIL_REGION, regionOfMarket } from '../src/lib/region.mjs';
@@ -225,7 +226,7 @@ async function main() {
 
   // ── 當季：本月盛產且站上有資料
   const [{ last_date }] = await q(con, `SELECT max(trans_date)::VARCHAR AS last_date FROM read_parquet('${join(AGG, 'plv3_day.parquet')}')`);
-  const thisMonth = Number(last_date.slice(5, 7));
+  const thisMonth = seasonMonths(taipeiToday()).month;   // 日曆月，跟 /season/ 同一個判準
   const seasonalNames = new Set();
   const seasonOrigin = new Map();
   for (const s of season) {

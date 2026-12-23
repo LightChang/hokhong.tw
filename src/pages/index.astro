@@ -160,7 +160,7 @@ const latestTraded = await latestTradedCrops(20, [
       {/* 單位切換跟這一行併排，不另佔一列（首頁一螢幕高） */}
       <div class="home-bar">
         <p class="note">
-          {sd && <><a href={`/season/${sd.dataMonth}/`}>{sd.dataMonth} 月當季水果、蔬菜有哪些 →</a> · </>}
+          {sd && <><a href={`/season/${sd.dataMonth}/`}>{sd.dataMonth} 月當季水果、蔬菜{!sd.nextMonth && '有哪些 →'}</a> · {sd.nextMonth && <><a href={`/season/${sd.nextMonth}/`}>{sd.nextMonth} 月當季</a> · </>}</>}
           <a href="/today/">今日菜價查詢 →</a> · <a href="/storage/">蔬果怎麼保存 →</a>
         </p>
         <div class="home-sw">

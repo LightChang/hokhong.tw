@@ -1,6 +1,6 @@
 ---
 // 各月當季蔬果（站主 2026-09-28 核可的新頁型）。承接「10月 水果 產季」「當季水果有哪些」這類查詢。
-// 當季＝農糧署盛產表列在這個月的品項；價格欄依月份不同（資料所在月份給現在的價，其他月份給往年同月均價），
+// 當季＝農糧署盛產表列在這個月的品項；價格欄依月份不同：這個月給現在的價；每月 16 日起下個月也先給現在的價、另附往年那個月均價；其他月份給往年同月均價。
 // 全部由 transform/season-today.mjs 算好（season.json），頁面不另算。
 import FeedbackLink from '../../components/FeedbackLink.astro';
 import SiteNav from '../../components/SiteNav.astro';
@@ -18,6 +18,8 @@ const sd = await seasonData();
 const m = Number(Astro.params.month);
 const mo = sd.months.find((x) => x.month === m);
 const isNow = mo.isDataMonth;
+const isNext = mo.isNextMonth;      // 換月前先準備好的下個月（src/lib/season-month.mjs）
+const hasNow = isNow || isNext;     // 這兩種月份有現在的價格
 const md = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}` : '');
 const [y0, y1] = sd.typicalYears ?? [null, null];
 const rocY = (y) => (y == null ? '—' : y - 1911);
@@ -26,11 +28,12 @@ const rocY = (y) => (y == null ? '—' : y - 1911);
 // 曾單週曝光 451），但標題詞序蔬菜先於水果對不上；其他月份沿用 2026-10-08 已驗證有效的蔬菜先於水果詞序，不跟著改。
 const fruitFirst = m === 10;
 const pageTitle = fruitFirst
-  ? (isNow ? `${m} 月當季水果、蔬菜有哪些？現在便宜嗎` : `${m} 月當季水果、蔬菜有哪些？往年價格與產地`)
-  : (isNow ? `${m} 月當季蔬菜、水果有哪些？現在便宜嗎` : `${m} 月當季蔬菜、水果有哪些？往年價格與產地`);
+  ? (hasNow ? `${m} 月當季水果、蔬菜有哪些？現在便宜嗎` : `${m} 月當季水果、蔬菜有哪些？往年價格與產地`)
+  : (hasNow ? `${m} 月當季蔬菜、水果有哪些？現在便宜嗎` : `${m} 月當季蔬菜、水果有哪些？往年價格與產地`);
 const names = (xs, n = 8) => xs.slice(0, n).map((x) => x.name).join('、') + (xs.length > n ? ' 等' : '');
 const all = [...mo.fruit, ...mo.veg];
-const cheapNow = isNow ? all.filter((x) => x.now?.changePct != null && Math.round(x.now.changePct) < 0) : [];
+const cheapNow = hasNow ? all.filter((x) => x.now?.changePct != null && Math.round(x.now.changePct) < 0 && x.now.price != null)
+  .sort((a, b) => a.now.changePct - b.now.changePct) : [];
 const bottomHere = isNow ? [] : all.filter((x) => x.cheapestMonth?.month === m);
 const answer = [
   ...(fruitFirst
@@ -42,21 +45,22 @@ const answer = [
         `${m} 月的當季蔬菜有 ${mo.veg.length} 種：${names(mo.veg)}；`,
         `當季水果有 ${mo.fruit.length} 種：${names(mo.fruit)}。`,
       ]),
-  isNow && cheapNow.length
+  hasNow && cheapNow.length
     ? `其中現在比常年同旬便宜的有${cheapNow.slice(0, 5).map((x) => `${x.name}（${changeWord(x.now.changePct)}）`).join('、')}，價格截至民國 ${roc(sd.lastDate)}。`
     : '',
   !isNow && bottomHere.length ? `一年裡就屬 ${m} 月最便宜的有${names(bottomHere, 6)}。` : '',
 ].join('');
 
 // 水果段的答案句（2026-11-24 站主核可）：水果查詢落在這頁但只拿到品名，補上價格與便宜貴。
-// 數字全部是 season.json 的欄位，跟表格同一筆；排序沿用 season-today 的（這個月：便宜的在前；其他月：當令的在前）。
+// 數字全部是 season.json 的欄位，跟表格同一筆。
 const xunWord = sd.xun ? `${Number(sd.xun.slice(5, 7))} 月${sd.xun.slice(8)}` : '';
 const kg = (v) => `每公斤 ${price(v)} 元`;
 const fruitAnswer = (() => {
   const f = mo.fruit;
   if (!f.length) return '';
-  if (isNow) {
-    const cheap = f.filter((x) => x.now?.changePct != null && Math.round(x.now.changePct) < 0 && x.now.price != null);
+  if (hasNow) {
+    const cheap = f.filter((x) => x.now?.changePct != null && Math.round(x.now.changePct) < 0 && x.now.price != null)
+      .sort((a, b) => a.now.changePct - b.now.changePct);
     const dear = f.filter((x) => x.now?.changePct != null && Math.round(x.now.changePct) > 0 && x.now.price != null)
       .sort((a, b) => b.now.changePct - a.now.changePct);
     const one = (x) => `${x.name}${kg(x.now.price)}（${changeWord(x.now.changePct)}）`;
@@ -75,32 +79,28 @@ const fruitAnswer = (() => {
     + `${priced.slice(0, 6).map((x) => `${x.name}${kg(x.typical.price)}`).join('、')}${priced.length > 6 ? ' 等' : ''}。`
     + (low.length ? `一年裡就屬 ${m} 月最便宜的水果有${low.slice(0, 6).map((x) => x.name).join('、')}。` : '');
 })();
-// 當季又比常年便宜（給排菜單的人）：只有資料所在的月份有當期價格，其他月份不列，不拿往年推估。
-// 篩法跟上方答案句的 cheapNow 相同；蔬菜水果合在一起，最便宜的在前。
-const cheapList = isNow
-  ? cheapNow.filter((x) => x.now.price != null).sort((a, b) => a.now.changePct - b.now.changePct)
-  : [];
+// 當季又比常年便宜（給排菜單的人）：只有這個月（與準備期的下個月）有當期價格，其他月份不列，不拿往年推估。
+// 跟上方答案句同一份；蔬菜水果合在一起，最便宜的在前。
+const cheapList = cheapNow;
 const crumbs = [{ name: '當季蔬果', path: '/season/' }, { name: `${m} 月當季`, path: `/season/${m}/` }];
 const sections = [
   mo.fruit.length > 0 && { id: 'fruit', label: '水果', heading: `${m} 月當季水果有哪些？`, rows: mo.fruit },
   mo.veg.length > 0 && { id: 'veg', label: '蔬菜', heading: `${m} 月當季蔬菜有哪些？`, rows: mo.veg },
 ].filter(Boolean);
 const others = sd.months.filter((x) => x.month !== m);
-// 前後月與「現在這個月」（2026-11-25）：換月前後查「12月當季蔬菜」的人會落在上個月或下個月的頁，
+// 前後月與「現在這個月」（2026-11-25；連結文字 2026-12-23 起在準備期多講一句）：換月前後查「12月當季蔬菜」的人會落在上個月或下個月的頁，
 // 頁首就給前後月與資料所在月份的連結，不必捲到底部的「其他月份」。只加連結，標題與網址不動。
 const prevM = m === 1 ? 12 : m - 1;
 const nextM = m === 12 ? 1 : m + 1;
 const nowMonth = sd.months.find((x) => x.isDataMonth)?.month;
+const kinds = (fruitFirst ? [`水果 ${mo.fruit.length} 種`, `蔬菜 ${mo.veg.length} 種`] : [`蔬菜 ${mo.veg.length} 種`, `水果 ${mo.fruit.length} 種`]).join('、');
+const descTail = isNow ? '附最近交易日批發價、跟常年同旬比、台中零售價與產地。'
+  : isNext ? `附現在的批發價、跟常年同旬比、往年 ${m} 月均價與產地。`
+  : `附往年 ${m} 月批發均價、一年裡最便宜的月份與產地。`;
 ---
 <Base
   title={`${pageTitle} — 好康`}
-  description={fruitFirst
-    ? (isNow
-        ? `${m} 月當季水果 ${mo.fruit.length} 種、蔬菜 ${mo.veg.length} 種，附最近交易日批發價、跟常年同旬比、台中零售價與產地。`
-        : `${m} 月當季水果 ${mo.fruit.length} 種、蔬菜 ${mo.veg.length} 種，附往年 ${m} 月批發均價、一年裡最便宜的月份與產地。`)
-    : (isNow
-        ? `${m} 月當季蔬菜 ${mo.veg.length} 種、水果 ${mo.fruit.length} 種，附最近交易日批發價、跟常年同旬比、台中零售價與產地。`
-        : `${m} 月當季蔬菜 ${mo.veg.length} 種、水果 ${mo.fruit.length} 種，附往年 ${m} 月批發均價、一年裡最便宜的月份與產地。`)}
+  description={`${m} 月當季${kinds}，${descTail}`}
   lastDate={roc(sd.lastDate)}
   bare={true}
   crumbs={crumbs}
@@ -108,7 +108,7 @@ const nowMonth = sd.months.find((x) => x.isDataMonth)?.month;
   dataset={{
     name: `台灣 ${m} 月當季蔬果與批發價`,
     description: `農糧署盛產表列在 ${m} 月的水果與蔬菜，`
-      + (isNow ? '附最近交易日全國批發加權均價與跟近三年同一旬的比較。' : `附民國 ${rocY(y0)}–${rocY(y1)} 年 ${m} 月的全國批發均價。`)
+      + (hasNow ? '附最近交易日全國批發加權均價與跟近三年同一旬的比較。' : `附民國 ${rocY(y0)}–${rocY(y1)} 年 ${m} 月的全國批發均價。`)
       + '價格來自農業部農糧署行情報導站，單位元/公斤。',
     temporalStart: '2012-01-01',
     unit: '元/公斤',
@@ -125,12 +125,12 @@ const nowMonth = sd.months.find((x) => x.isDataMonth)?.month;
       <h1>{pageTitle}</h1>
       <p class="answer">{answer}</p>
       <p class="fs-meta">
-        {isNow ? <>價格更新至民國 {roc(sd.lastDate)}</> : <>價格是民國 {rocY(y0)}–{rocY(y1)} 年 {m} 月的平均</>}
+        {hasNow ? <>價格更新至民國 {roc(sd.lastDate)}{isNext && <>，「往年 {m} 月」是民國 {rocY(y0)}–{rocY(y1)} 年 {m} 月的平均</>}</> : <>價格是民國 {rocY(y0)}–{rocY(y1)} 年 {m} 月的平均</>}
         {' '}· <MethodLink to="seasonal" />
       </p>
       <p class="fs-meta">
         {!isNow && nowMonth && <><a href={`/season/${nowMonth}/`}>這個月（{nowMonth} 月）當季蔬果現在便宜嗎 →</a> · </>}
-        <a href={`/season/${prevM}/`}>← {prevM} 月當季</a> · <a href={`/season/${nextM}/`}>{nextM} 月當季 →</a>
+        <a href={`/season/${prevM}/`}>← {prevM} 月當季</a> · <a href={`/season/${nextM}/`}>{nextM} 月當季{sd.nextMonth === nextM && '，現在先看價格'} →</a>
         {[12, 1, 2].includes(m) && <> · <a href="/festival/cny/">過年菜價：年菜食材現在多少錢 →</a></>}
       </p>
     </div>
@@ -148,13 +148,14 @@ const nowMonth = sd.months.find((x) => x.isDataMonth)?.month;
           <section class="fs-sec" id={`ss-${t.id}`} aria-labelledby={`ss-${t.id}-hd`}>
             <h2 id={`ss-${t.id}-hd`}>{t.heading}</h2>
             {t.id === 'fruit' && fruitAnswer && <p>{fruitAnswer}</p>}
-            {isNow ? (
+            {hasNow ? (
               <table class="tbl" aria-labelledby={`ss-${t.id}-hd`}>
                 <thead>
                   <tr>
                     <th scope="col">品項</th>
                     <th scope="col" class="num hide-sm">批發 元/公斤</th>
                     {hasRetail && <th scope="col" class="num hide-sm hide-md">台中零售 元/斤</th>}
+                    {isNext && <th scope="col" class="num hide-sm hide-md">往年 {m} 月 元/公斤</th>}
                     <th scope="col" class="num">跟常年同旬比</th>
                   </tr>
                 </thead>
@@ -168,11 +169,13 @@ const nowMonth = sd.months.find((x) => x.isDataMonth)?.month;
                           {x.now.date && x.now.date !== sd.lastDate && <> <span class="g">· {md(x.now.date)} 成交</span></>}
                           {' '}<span class="g only-sm">· 批發 {price(x.now.price)} <span class="u">元/公斤</span></span>
                           {x.now.retail != null && <> <span class="g only-md">· 台中零售 {x.now.retail} <span class="u">元/斤</span></span></>}
+                          {isNext && x.typical && <> <span class="g only-md">· 往年 {m} 月 {price(x.typical.price)} <span class="u">元/公斤</span></span></>}
                           {!x.indexable && <> <span class="g">· 交易量少</span></>}
                         </span>
                       </th>
                       <td class="num tabular hide-sm">{price(x.now.price)}</td>
                       {hasRetail && <td class="num tabular hide-sm hide-md">{x.now.retail ?? '—'}</td>}
+                      {isNext && <td class="num tabular hide-sm hide-md">{price(x.typical?.price)}</td>}
                       <td class={`num tabular ${dirClass(x.now.changePct)}`}>{changeWord(x.now.changePct)}</td>
                     </tr>
                   ))}

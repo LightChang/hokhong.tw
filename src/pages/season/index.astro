@@ -16,17 +16,20 @@ const answer = `現在（${now.month} 月）當季的蔬菜水果有：蔬菜${n
 // 標題蔬菜在前（2026-11-22 改回）：10/31 曾改成水果在前（2aa8876），想接「當季水果」。GSC 10/24–10/30 對
 // 11/14–11/20：本頁「當季蔬菜／現在當季蔬菜／季節蔬菜」這群查詢從名次 4.9、420 次曝光掉到 24.5、24 次，
 // 「當季水果」也沒接到（名次 39.5），等於兩頭落空。改回蔬菜在前，尾巴留「當季水果表」。
-const heading = `${now.month} 月當季蔬菜、水果有哪些？1 到 12 月蔬菜盛產表、當季水果表`;
+// 2026-12-23 月份從開頭移到尾巴（蔬菜在前不變）：開頭跟 /season/<月>/ 的標題一字不差，兩頁互搶。GSC「11月…」查詢
+// 11/01–11/21 全落在 /season/11/（2,225 次曝光、名次 5.2，總表 0）；11/22 起總表也用月份開頭，「12月…」查詢 12/09–12/23
+// 總表 28 次、/season/12/ 27 次，月頁名次掉到 13 以後。總表接不帶月份的查詢，帶月份的交給月頁。
+const heading = `當季蔬菜、水果有哪些？1 到 12 月蔬菜盛產表、當季水果表（現在 ${now.month} 月）`;
 const crumbs = [{ name: '當季蔬果', path: '/season/' }];
 // 「當季又比常年便宜」的品項數，跟 /season/<這個月>/#ss-cheap 那份清單同一個篩法（season.json 的 now.changePct）
-// 月底（資料日 21 號以後）頁首多給「下個月」：換月前一兩週就有人查下個月的當季蔬果。日期取自資料，不看時鐘。
-const nextMonth = now.month === 12 ? 1 : now.month + 1;
-const nearMonthEnd = Number(sd.lastDate?.slice(8, 10)) >= 21;
+// 每月 16 日起頁首多給「下個月」：換月前一兩週就有人查下個月的當季蔬果（src/lib/season-month.mjs）
+const next = sd.months.find((x) => x.isNextMonth) ?? null;
+const top = (xs, n = 6) => xs.slice(0, n).map((x) => x.name).join('、') + (xs.length > n ? ' 等' : '');
 const cheapCount =[...now.fruit, ...now.veg].filter((x) => x.now?.changePct != null && Math.round(x.now.changePct) < 0 && x.now.price != null).length;
 ---
 <Base
   title={`${heading} — 好康`}
-  description={`${now.month} 月當季蔬菜 ${now.veg.length} 種、水果 ${now.fruit.length} 種；1 到 12 月每個月盛產的蔬菜、水果一覽，依農糧署盛產表，點月份看價格。`}
+  description={`現在（${now.month} 月）當季蔬菜 ${now.veg.length} 種：${top(now.veg, 4)}；當季水果 ${now.fruit.length} 種：${top(now.fruit, 4)}。1 到 12 月每個月盛產的蔬菜、水果一覽，依農糧署盛產表，點月份看價格。`}
   lastDate={roc(sd.lastDate)}
   bare={true}
   crumbs={crumbs}
@@ -42,10 +45,10 @@ const cheapCount =[...now.fruit, ...now.veg].filter((x) => x.now?.changePct != n
       <Breadcrumbs crumbs={crumbs} />
       <h1>{heading}</h1>
       <p class="answer">{answer}</p>
+      {next && <p class="answer">下個月（{next.month} 月）當季：蔬菜{top(next.veg)} {next.veg.length} 種，水果{top(next.fruit)} {next.fruit.length} 種。<a href={`/season/${next.month}/`}>{next.month} 月當季蔬菜、水果與現在的價格 →</a></p>}
       <p class="fs-meta">
-        <a href={`/season/${now.month}/`}>{now.month} 月當季蔬果現在便宜嗎 →</a>
+        <a href={`/season/${now.month}/#ss-veg`}>{now.month} 月當季蔬菜價格 →</a> · <a href={`/season/${now.month}/#ss-fruit`}>{now.month} 月當季水果價格 →</a>
         {cheapCount > 0 && <> · <a href={`/season/${now.month}/#ss-cheap`}>當季又比常年便宜的 {cheapCount} 種</a></>}
-        {nearMonthEnd && <> · <a href={`/season/${nextMonth}/`}>下個月（{nextMonth} 月）當季有哪些 →</a></>}
         <span class="print-act" hidden> · <button type="button" class="print-btn" id="season-print">列印這張表</button></span>
         · <MethodLink to="seasonal" />
       </p>
