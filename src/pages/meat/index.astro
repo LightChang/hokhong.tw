@@ -53,9 +53,9 @@ const crumbs = [{ name: '肉蛋', path: '/meat/' }];
           <tr><th scope="col">規格</th><th scope="col" class="num">價格</th><th scope="col" class="num">跟常年同旬比</th></tr>
         </thead>
         <tbody>
-          {idx.items.filter((m) => m.item === '白肉雞').map((m) => (
+          {idx.items.filter((m) => m.item.startsWith('白肉雞')).map((m) => (
             <tr>
-              <th scope="row"><a class="rl" href={`/meat/${m.slug}/`}>{m.group || m.item}</a></th>
+              <th scope="row"><a class="rl" href={`/meat/${m.slug}/`}>{m.item}</a></th>
               <td class="num tabular">{price(m.price)} <span class="u">{m.unit}</span></td>
               <td class={`num tabular ${dirClass(m.changePct)}`}>{changeWord(m.changePct)}</td>
             </tr>
