@@ -3,7 +3,10 @@
 // 當季＝農糧署盛產表列在這個月的品項；價格欄依月份不同：這個月給現在的價；每月 16 日起下個月也先給現在的價、另附往年那個月均價；其他月份給往年同月均價。
 // 全部由 transform/season-today.mjs 算好（season.json），頁面不另算。
 import FeedbackLink from '../../components/FeedbackLink.astro';
-import SiteNav from '../../components/SiteNav.astro';
+import TopBar from '../../components/TopBar.astro';
+import Pic from '../../components/Pic.astro';
+import PageHead from '../../components/PageHead.astro';
+import PageFoot from '../../components/PageFoot.astro';
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import MethodLink from '../../components/MethodLink.astro';
@@ -97,6 +100,9 @@ const kinds = (fruitFirst ? [`水果 ${mo.fruit.length} 種`, `蔬菜 ${mo.veg.l
 const descTail = isNow ? '附最近交易日批發價、跟常年同旬比、台中零售價與產地。'
   : isNext ? `附現在的批發價、跟常年同旬比、往年 ${m} 月均價與產地。`
   : `附往年 ${m} 月批發均價、一年裡最便宜的月份與產地。`;
+// 頁首照片：這個月當季的品項，水果、蔬菜交錯
+const pics = Array.from({ length: Math.max(mo.fruit.length, mo.veg.length) }, (_, i) => [mo.fruit[i], mo.veg[i]]).flat().filter(Boolean).map((x) => ({ k: x.slug, name: x.name }));
+const credits = all.map((x) => x.slug);
 ---
 <Base
   title={`${pageTitle} — 好康`}
@@ -114,13 +120,10 @@ const descTail = isNow ? '附最近交易日批發價、跟常年同旬比、台
     unit: '元/公斤',
   }}
 >
-  <div class="shell screen">
-    <div class="screen-hd">
-      <a class="brand" href="/">好康 hó-khang</a>
-      <SiteNav />
-    </div>
+  <div class="v2 pg">
+    <TopBar />
 
-    <div>
+    <PageHead pics={pics} max={6} layout="strip">
       <Breadcrumbs crumbs={crumbs} />
       <h1>{pageTitle}</h1>
       <p class="answer">{answer}</p>
@@ -133,7 +136,7 @@ const descTail = isNow ? '附最近交易日批發價、跟常年同旬比、台
         <a href={`/season/${prevM}/`}>← {prevM} 月當季</a> · <a href={`/season/${nextM}/`}>{nextM} 月當季{sd.nextMonth === nextM && '，現在先看價格'} →</a>
         {[12, 1, 2].includes(m) && <> · <a href="/festival/cny/">過年菜價：年菜食材現在多少錢 →</a></>}
       </p>
-    </div>
+    </PageHead>
 
     <nav class="fs-jump" aria-label="本頁段落">
       {sections.map((t) => <a href={`#ss-${t.id}`}>{t.label}（{t.rows.length}）</a>)}
@@ -162,7 +165,8 @@ const descTail = isNow ? '附最近交易日批發價、跟常年同旬比、台
                 <tbody>
                   {t.rows.map((x) => (
                     <tr>
-                      <th scope="row">
+                      <th scope="row" class="has-pic">
+                        <Pic k={x.slug} name={x.name} size="s" deco />
                         <a class="rl" href={`/crop/${x.slug}/`}>{x.name}</a>
                         <span class="sub">
                           {x.counties.length > 0 && <span class="g">產地 {x.counties.join('、')}</span>}
@@ -193,7 +197,8 @@ const descTail = isNow ? '附最近交易日批發價、跟常年同旬比、台
                 <tbody>
                   {t.rows.map((x) => (
                     <tr>
-                      <th scope="row">
+                      <th scope="row" class="has-pic">
+                        <Pic k={x.slug} name={x.name} size="s" deco />
                         <a class="rl" href={`/crop/${x.slug}/`}>{x.name}</a>
                         <span class="sub">
                           {x.counties.length > 0 && <span class="g">產地 {x.counties.join('、')}</span>}
@@ -227,7 +232,8 @@ const descTail = isNow ? '附最近交易日批發價、跟常年同旬比、台
             <tbody>
               {cheapList.map((x) => (
                 <tr>
-                  <th scope="row">
+                  <th scope="row" class="has-pic">
+                    <Pic k={x.slug} name={x.name} size="s" deco />
                     <a class="rl" href={`/crop/${x.slug}/`}>{x.name}</a>
                     <span class="sub">
                       <span class="g">{x.tcType === 'N05' ? '水果' : '蔬菜'}</span>
@@ -254,8 +260,8 @@ const descTail = isNow ? '附最近交易日批發價、跟常年同旬比、台
       </nav>
     </div>
 
-    <div class="screen-ft">
+    <PageFoot keys={credits}>
       當季品項取自農業部農糧署盛產表，價格為農糧署農產品交易行情 · 更新至民國 {roc(sd.lastDate)} · <a href="/about/">資料說明</a><FeedbackLink />
-    </div>
+    </PageFoot>
   </div>
 </Base>

@@ -1,6 +1,9 @@
 ---
 import FeedbackLink from '../components/FeedbackLink.astro';
-import SiteNav from '../components/SiteNav.astro';
+import TopBar from '../components/TopBar.astro';
+import Pic from '../components/Pic.astro';
+import PageHead from '../components/PageHead.astro';
+import PageFoot from '../components/PageFoot.astro';
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import MethodLink from '../components/MethodLink.astro';
@@ -35,6 +38,8 @@ const answer = `${c.basis}。共 ${c.candidates} 個品項納入比較，`
   + `資料截至民國 ${roc(c.lastDate)}。`;
 // 同一份資料交給 <Base crumbs>（BreadcrumbList）與畫面上的 <Breadcrumbs>
 const crumbs = [{ name: '這週划算', path: '/cheap/' }];
+const pics = food(c.cheaper).map((x) => ({ k: x.slug, name: x.name }));
+const credits = [...c.cheaper, ...c.pricier].map((x) => x.slug);
 ---
 <Base
   title={`完整榜單：${c.targetXun}什麼便宜、什麼變貴 — 好康`}
@@ -51,19 +56,14 @@ const crumbs = [{ name: '這週划算', path: '/cheap/' }];
     unit: '元/公斤（花卉元/把）',
   }}
 >
-  <div class="shell screen">
-    <div class="screen-hd">
-      <a class="brand" href="/">好康 hó-khang</a>
-      <SiteNav />
-    </div>
+  <div class="v2 pg">
+    <TopBar />
 
-    <div>
+    <PageHead pics={pics} max={6} layout="strip">
       <Breadcrumbs crumbs={crumbs} />
-      {/* 標題不顯示在畫面上：導覽列已經說明你在哪一頁，內容直接開始。
-          h1 仍留在 DOM（sr-only）給搜尋引擎與螢幕閱讀器。 */}
-      <h1 class="sr-only">{c.targetXun}：什麼便宜、什麼變貴</h1>
+      <h1>{c.targetXun}：<span class="nb">什麼便宜、</span><span class="nb">什麼變貴</span></h1>
       <p class="sr-only">{answer}</p>
-    </div>
+    </PageHead>
 
     <div class="tabs">
       {tabs.map((t, i) => <input type="radio" name="cheaptab" id={`ch-${t.id}`} checked={i === 0} />)}
@@ -93,7 +93,8 @@ const crumbs = [{ name: '這週划算', path: '/cheap/' }];
                   <tbody>
                     {list.map((x) => (
                       <tr>
-                        <th scope="row">
+                        <th scope="row" class="has-pic">
+                          <Pic k={x.slug} name={x.name} size="s" deco />
                           <span class="muted tabular">{x.rank}</span> <a class="rl" href={`/crop/${x.slug}/`}>{x.name}</a>
                           {x.seasonal && <span class="season-tag"> · 當季</span>}
                           {x.hist && <span class={`season-tag ${x.hist.endsWith('最低') ? 'down' : 'up'}`}> · {x.hist}</span>}
@@ -127,8 +128,8 @@ const crumbs = [{ name: '這週划算', path: '/cheap/' }];
       </nav>
     )}
 
-    <div class="screen-ft">
+    <PageFoot keys={credits}>
       更新至民國 {roc(c.lastDate)} · <MethodLink to="lists" label="怎麼排的" /> · <a href="/today/#td-condiment">小吃店佐料行情</a>{sd && <> · <a href={`/season/${sd.dataMonth}/#ss-cheap`}>{sd.dataMonth} 月當季又比常年便宜的菜</a>{sd.nextMonth && <> · <a href={`/season/${sd.nextMonth}/`}>{sd.nextMonth} 月當季蔬果</a></>}</>} · <a href="/typhoon/">颱風與菜價</a> · <a href="/about/">資料說明</a><FeedbackLink />
-    </div>
+    </PageFoot>
   </div>
 </Base>

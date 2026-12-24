@@ -10,7 +10,10 @@
 //
 // 入口：導覽列「每週菜單」→ /festival/ 總覽（2026-09-28 起常設；也承載季節頁 spring／summer／autumn／winter 與民俗節點頁）、首頁的下一個節日連結、彼此互連。
 import FeedbackLink from '../../components/FeedbackLink.astro';
-import SiteNav from '../../components/SiteNav.astro';
+import TopBar from '../../components/TopBar.astro';
+import Pic from '../../components/Pic.astro';
+import PageHead from '../../components/PageHead.astro';
+import PageFoot from '../../components/PageFoot.astro';
 import Base from '../../layouts/Base.astro';
 import Faq from '../../components/Faq.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
@@ -156,6 +159,10 @@ const faq = [
       + (x.change ? `（${compareWord('近三年同一旬', x.change.pct)}）` : '')).join('、') + '。',
   },
 ].filter(Boolean);
+// 照片：這個主題用得到的食材
+const picKey = (i) => (i.kind === 'crop' ? i.slug : { 'egg-farm': 'meat/雞蛋', 'egg-wholesale': 'meat/雞蛋', 'duck-egg': 'meat/鴨蛋', 'red-chicken-c-m': 'meat/土雞' }[i.slug] ?? `meat/${i.slug}`);
+const pics = f.ingredients.map((i) => ({ k: picKey(i), name: i.name }));
+const credits = pics.map((x) => x.k).flat();
 ---
 <Base
   title={`${pageTitle} — 好康`}
@@ -174,13 +181,10 @@ const faq = [
     unit: '元/公斤',
   }}
 >
-  <div class="shell screen">
-    <div class="screen-hd">
-      <a class="brand" href="/">好康 hó-khang</a>
-      <SiteNav />
-    </div>
+  <div class="v2 pg">
+    <TopBar />
 
-    <div>
+    <PageHead pics={pics}>
       <Breadcrumbs crumbs={crumbs} />
       <h1>{pageTitle}</h1>
       <p class="answer">{answer}</p>
@@ -191,7 +195,7 @@ const faq = [
         {' '}· {f.dishes.length} 道菜 · {f.ingredients.length} 樣食材查得到價格
       </p>
       {f.note && <p class="note muted">{f.note}</p>}
-    </div>
+    </PageHead>
 
     <nav class="fs-jump" aria-label="本頁段落">
       {sections.map((t) => <a href={`#fs-${t.id}`}>{t.label}</a>)}
@@ -219,7 +223,8 @@ const faq = [
                   <tbody>
                     {byDeal.map((i) => (
                       <tr>
-                        <th scope="row">
+                        <th scope="row" class="has-pic">
+                          <Pic k={picKey(i)} name={i.name} size="s" deco />
                           <a class="rl" href={i.path}>{i.name}</a>
                           <span class="sub">
                             {i.dishes.map((x, k, a) => <span class="nb">{x}{k < a.length - 1 && '、'}</span>)}
@@ -239,7 +244,7 @@ const faq = [
                     ))}
                   </tbody>
                 </table>
-                <div class="list-tools" style="margin-top:0.75rem">
+                <div class="list-tools">
                   {/* 買菜清單已經在首頁，這裡只是把這個節日的食材一次丟進去（存在瀏覽器，不上傳） */}
                   <button type="button" id="fs-add" data-slugs={JSON.stringify(f.ingredients.filter((i) => i.kind === 'crop').map((i) => i.slug))}>
                     ＋ 把蔬果食材加進買菜清單
@@ -435,9 +440,9 @@ const faq = [
 
     <Faq items={faq} />
 
-    <div class="screen-ft">
+    <PageFoot keys={credits}>
       價格為農糧署批發行情與畜產會產地行情 · 更新至民國 {roc(lastDate)} · <a href="/about/">資料說明</a><FeedbackLink />
-    </div>
+    </PageFoot>
   </div>
 
   <script is:inline>

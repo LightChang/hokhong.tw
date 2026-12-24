@@ -4,7 +4,9 @@
 // 週次、主題與菜色都由 transform/festival-menu.mjs 算好（festival-menu.json 的 weeks），頁面不另算。
 // 網址沿用 /festival/（舊的 /festival/<id>/ 節日頁網址不變）。
 import FeedbackLink from '../../components/FeedbackLink.astro';
-import SiteNav from '../../components/SiteNav.astro';
+import TopBar from '../../components/TopBar.astro';
+import PageHead from '../../components/PageHead.astro';
+import PageFoot from '../../components/PageFoot.astro';
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import MethodLink from '../../components/MethodLink.astro';
@@ -25,6 +27,9 @@ const answer = now
     + `接下來 ${weeks.length} 週每週都有一份菜單，食材連到本站的行情頁。`
   : '';
 const crumbs = [{ name: '每週菜單', path: '/festival/' }];
+// 頁首照片：這週主題用得到的食材
+const pics = (pages.get(now?.page)?.ingredients ?? []).map((i) => ({ k: i.kind === 'crop' ? i.slug : `meat/${i.slug}`, name: i.name }));
+const credits = pics.map((x) => x.k).flat();
 ---
 <Base
   title="每週菜單：一年 52 週，這週煮什麼、食材現在貴不貴 — 好康"
@@ -34,13 +39,10 @@ const crumbs = [{ name: '每週菜單', path: '/festival/' }];
   crumbs={crumbs}
   itemList={themes.map((f) => ({ name: `${f.name}菜單`, path: `/festival/${f.id}/` }))}
 >
-  <div class="shell screen">
-    <div class="screen-hd">
-      <a class="brand" href="/">好康 hó-khang</a>
-      <SiteNav />
-    </div>
+  <div class="v2 pg">
+    <TopBar />
 
-    <div>
+    <PageHead pics={pics}>
       <Breadcrumbs crumbs={crumbs} />
       <h1>每週菜單：這週要準備的食材貴不貴</h1>
       <p>{answer}食材現在多少錢不在本頁預測，想知道最新一斤價格可查<a href="/today/">今日菜價</a>或<a href="/season/">當季蔬果</a>。</p>
@@ -50,9 +52,9 @@ const crumbs = [{ name: '每週菜單', path: '/festival/' }];
           · {now.dishes.map((d) => d.dish).join('、')}
         </p>
       )}
-    </div>
+    </PageHead>
 
-    <div>
+    <div class="sec">
       <table class="tbl week-tbl">
         <caption class="sr-only">接下來每週的主題與菜色</caption>
         <thead>
@@ -82,8 +84,8 @@ const crumbs = [{ name: '每週菜單', path: '/festival/' }];
       <ul>{themes.map((f) => <li><a href={`/festival/${f.id}/`}>{f.name}</a></li>)}</ul>
     </nav>
 
-    <div class="screen-ft">
+    <PageFoot keys={credits}>
       價格為農糧署批發行情與畜產會產地行情 · 更新至民國 {roc(data?.lastDate)} · <a href="/about/">資料說明</a><FeedbackLink />
-    </div>
+    </PageFoot>
   </div>
 </Base>

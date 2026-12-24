@@ -3,7 +3,10 @@
 // 全部可收錄的蔬果＋肉蛋一張查價表，照分類、名稱排；不排名（排名是 /cheap/ 的事）。
 // 整張表在 HTML 裡，搜尋框是加分：沒有 JS 時搜尋框不出現，表格照樣完整。資料見 transform/season-today.mjs。
 import FeedbackLink from '../components/FeedbackLink.astro';
-import SiteNav from '../components/SiteNav.astro';
+import TopBar from '../components/TopBar.astro';
+import Pic from '../components/Pic.astro';
+import PageHead from '../components/PageHead.astro';
+import PageFoot from '../components/PageFoot.astro';
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import MethodLink from '../components/MethodLink.astro';
@@ -52,6 +55,8 @@ const condAnswer = cond
     + '。'
   : '';
 const heading = { veg: '今天蔬菜批發價多少？', fruit: '今天水果批發價多少？', meat: '今天豬肉、雞肉、雞蛋價格多少？' };
+const pics = common.map((r) => ({ k: r.slug, name: r.name }));
+const credits = [...pics.map((x) => x.k), ...t.groups.flatMap((g) => g.rows.map((r) => (g.id === 'meat' ? `meat/${r.retail?.column}` : r.slug)))];
 ---
 <Base
   title={`${pageTitle}（民國 ${roc(t.lastDate)} 更新）— 好康`}
@@ -68,13 +73,10 @@ const heading = { veg: '今天蔬菜批發價多少？', fruit: '今天水果批
     unit: '元/公斤',
   }}
 >
-  <div class="shell screen">
-    <div class="screen-hd">
-      <a class="brand" href="/">好康 hó-khang</a>
-      <SiteNav />
-    </div>
+  <div class="v2 pg">
+    <TopBar />
 
-    <div>
+    <PageHead pics={pics}>
       <Breadcrumbs crumbs={crumbs} />
       <h1>{pageTitle}</h1>
       <p class="answer">{answer}</p>
@@ -92,7 +94,7 @@ const heading = { veg: '今天蔬菜批發價多少？', fruit: '今天水果批
         · <a href="/storage/">買回家怎麼保存</a>
         · <a href="/festival/cny/">過年菜價</a>
       </p>
-    </div>
+    </PageHead>
 
     <div class="list-tools td-tools" id="td-tools" hidden>
       <label class="sr-only" for="td-q">搜尋品項</label>
@@ -122,7 +124,8 @@ const heading = { veg: '今天蔬菜批發價多少？', fruit: '今天水果批
             <tbody>
               {cond.rows.map((r) => (
                 <tr>
-                  <th scope="row">
+                  <th scope="row" class="has-pic">
+                    <Pic k={r.slug} name={r.name} size="s" deco />
                     <a class="rl" href={`/crop/${r.slug}/`}>{r.name}</a>
                     <span class="sub">
                       {r.official && r.official !== r.name && <span class="g">行情站叫{r.official}</span>}
@@ -158,7 +161,8 @@ const heading = { veg: '今天蔬菜批發價多少？', fruit: '今天水果批
               <tbody>
                 {g.rows.map((r) => (
                   <tr data-q={searchKey(r.slug, r.name, r.official, ...(r.also ?? []), r.group)}>
-                    <th scope="row">
+                    <th scope="row" class="has-pic">
+                      <Pic k={g.id === 'meat' ? [`meat/${r.retail?.column}`, `meat/${r.slug}`] : r.slug} name={r.name} size="s" deco />
                       <a class="rl" href={g.id === 'meat' ? `/meat/${r.slug}/` : `/crop/${r.slug}/`}>{r.name}</a>
                       <span class="sub">
                         {r.official && r.official !== r.name && <span class="g">行情站叫{r.official}</span>}
@@ -193,9 +197,9 @@ const heading = { veg: '今天蔬菜批發價多少？', fruit: '今天水果批
       )}
     </nav>
 
-    <div class="screen-ft">
+    <PageFoot keys={credits}>
       價格為農業部農糧署農產品交易行情（蔬果）與中央畜產會行情（家禽、雞蛋）· 更新至民國 {roc(t.lastDate)} · <a href="/about/">資料說明</a><FeedbackLink />
-    </div>
+    </PageFoot>
   </div>
 
   <script type="application/json" id="td-hints" set:html={JSON.stringify(searchHints())} />

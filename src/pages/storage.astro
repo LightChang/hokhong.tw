@@ -3,7 +3,10 @@
 // 內容全部來自 overrides/crop-storage.json，每一句都有官方原文出處（出處列在各品項頁），
 // 查不到可靠來源的品項不列。這頁只是把品項頁的那一段依「放哪裡」排在一起，不另寫說法。
 import FeedbackLink from '../components/FeedbackLink.astro';
-import SiteNav from '../components/SiteNav.astro';
+import TopBar from '../components/TopBar.astro';
+import Pic from '../components/Pic.astro';
+import PageHead from '../components/PageHead.astro';
+import PageFoot from '../components/PageFoot.astro';
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { cropStorageAll, siteIndex, roc } from '../lib/pagedata.mjs';
@@ -35,6 +38,8 @@ const answer = `整理了 ${rows.length} 種蔬菜水果買回家怎麼保存：
   + `${other.length ? `，另有 ${other.length} 種只查到什麼狀況要丟或能不能吃` : ''}。`
   + '每一項都出自農業部、各區農業改良場、食藥署等公開資料，原文出處列在各品項頁。';
 const crumbs = [{ name: '蔬果怎麼保存', path: '/storage/' }];
+const pics = [{ k: 'site/keep', name: '蔬菜' }];
+const credits = ['site/keep', ...rows.filter((r) => r.href).map((r) => r.href.split('/')[2])];
 ---
 <Base
   title="蔬果保存方法總覽：冷藏還是常溫、可以放多久、什麼狀況要丟 — 好康"
@@ -43,17 +48,14 @@ const crumbs = [{ name: '蔬果怎麼保存', path: '/storage/' }];
   crumbs={crumbs}
   itemList={rows.filter((r) => r.href).map((r) => ({ name: `${r.name}怎麼保存`, path: r.href.replace('#storage', '') }))}
 >
-  <div class="shell screen">
-    <div class="screen-hd">
-      <a class="brand" href="/">好康 hó-khang</a>
-      <SiteNav />
-    </div>
+  <div class="v2 pg">
+    <TopBar />
 
-    <div>
+    <PageHead pics={pics} caption={false}>
       <Breadcrumbs crumbs={crumbs} />
       <h1>蔬菜水果怎麼保存</h1>
       <p class="answer">{answer}</p>
-    </div>
+    </PageHead>
 
     <nav class="fs-jump" aria-label="本頁段落">
       {cautions.length > 0 && <a href="#st-caution">能不能吃（{cautions.length}）</a>}
@@ -78,6 +80,7 @@ const crumbs = [{ name: '蔬果怎麼保存', path: '/storage/' }];
           <ul class="st-grid">
             {g.rows.map((r) => (
               <li class="st-i">
+                {r.href && <Pic k={r.href.split('/')[2]} name={r.name} size="s" deco />}
                 <h3>{r.href ? <a href={r.href}>{r.name}</a> : r.name}{r.days && <span class="st-days">{r.days}</span>}</h3>
                 {r.how && <p>{r.how}</p>}
                 {r.discard.length > 0 && <p class="st-out"><strong>這樣就丟：</strong>{r.discard.join('；')}</p>}
@@ -88,8 +91,8 @@ const crumbs = [{ name: '蔬果怎麼保存', path: '/storage/' }];
       ))}
     </div>
 
-    <div class="screen-ft">
+    <PageFoot keys={credits}>
       內容查證於民國 {roc(t.checked)} · 出處列在各品項頁 · <a href="/about/">資料說明</a><FeedbackLink />
-    </div>
+    </PageFoot>
   </div>
 </Base>

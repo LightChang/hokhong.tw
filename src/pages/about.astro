@@ -1,6 +1,8 @@
 ---
 import FeedbackLink from '../components/FeedbackLink.astro';
-import SiteNav from '../components/SiteNav.astro';
+import TopBar from '../components/TopBar.astro';
+import PageHead from '../components/PageHead.astro';
+import PageFoot from '../components/PageFoot.astro';
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { CORRECTION_EMAIL, correctionMailto } from '../lib/feedback.mjs';
@@ -43,6 +45,8 @@ const tabs = [
 ];
 // 同一份資料交給 <Base crumbs>（BreadcrumbList）與畫面上的 <Breadcrumbs>
 const crumbs = [{ name: '關於資料', path: '/about/' }];
+const pics = [{ k: 'site/market', name: '台北果菜市場' }];
+const credits = ['site/market'];
 ---
 <Base
   title="這些數字怎麼來的 — 好康 hó-khang"
@@ -51,18 +55,13 @@ const crumbs = [{ name: '關於資料', path: '/about/' }];
   bare={true}
   crumbs={crumbs}
 >
-  <div class="shell screen">
-    <div class="screen-hd">
-      <a class="brand" href="/">好康 hó-khang</a>
-      <SiteNav />
-    </div>
+  <div class="v2 pg">
+    <TopBar />
 
-    <div>
+    <PageHead pics={pics} caption={false}>
       <Breadcrumbs crumbs={crumbs} />
-      {/* 標題不顯示在畫面上：導覽列已經說明你在哪一頁，內容直接開始。
-          h1 仍留在 DOM（sr-only）給搜尋引擎與螢幕閱讀器。 */}
-      <h1 class="sr-only">這些數字怎麼來的</h1>
-    </div>
+      <h1>這些數字怎麼來的</h1>
+    </PageHead>
 
     <div class="tabs">
       {tabs.map((t, i) => <input type="radio" name="abouttab" id={`ab-${t.id}`} checked={i === 0} />)}
@@ -425,9 +424,9 @@ const crumbs = [{ name: '關於資料', path: '/about/' }];
       </section>
     </section>
 
-    <div class="screen-ft">
+    <PageFoot keys={credits}>
       資料更新至民國 {roc(idx.lastDate)} · 每日凌晨取得並重抓最近 7 天<span class="hide-sm">（部分市場會延遲上傳，官方也會事後修正）</span>
       · 本站以 Google Analytics 統計造訪量；買菜清單只存在你的瀏覽器<span class="hide-sm">，不會上傳，站方也讀不到</span><FeedbackLink />
-    </div>
+    </PageFoot>
   </div>
 </Base>

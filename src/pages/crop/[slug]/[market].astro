@@ -1,5 +1,7 @@
 ---
-import SiteNav from '../../../components/SiteNav.astro';
+import TopBar from '../../../components/TopBar.astro';
+import Pic from '../../../components/Pic.astro';
+import PageFoot from '../../../components/PageFoot.astro';
 import Base from '../../../layouts/Base.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import MethodLink from '../../../components/MethodLink.astro';
@@ -128,6 +130,7 @@ const crumbs = [
     { name: doc.name, path: `/crop/${slug}/` },
     { name: mktName, path: `/crop/${slug}/${doc.marketCode}/` },
   ];
+const credits = [slug];
 ---
 <Base
   {/* 標題地名在前（「台北地瓜葉價格」）：這頁接帶地名的查詢，不帶地名的「X價格」歸全國品項頁。
@@ -154,13 +157,11 @@ const crumbs = [
     unit: tu.price,
   }}
 >
-  <div class="shell screen">
-    <div class="screen-hd">
-      <a class="brand" href="/">好康 hó-khang</a>
-      <SiteNav />
-    </div>
+  <div class="v2 pg">
+    <TopBar />
 
-    <div>
+    <div class="pd pd-sm">
+      <div class="pd-hd">
       <Breadcrumbs crumbs={crumbs} />
       <h1>{doc.name} · {mktName}</h1>
       {natLd && (
@@ -185,8 +186,10 @@ const crumbs = [
       </p>
       <p class="sr-only">{answer}</p>
 
-      <div class="kpi-row" style="margin-top:0.75rem">
-        <div class="kpi">
+      </div>
+      <Pic k={slug} name={doc.name} eager sizes="(min-width: 900px) 40vw, 100vw" />
+      <div class="kpi-row">
+        <div class="kpi is-tag">
           <div class="k">最新月均價</div>
           <div class="v">{price(latest?.price)}</div>
           <div class="d">{latest ? ymLabel(latest.ym) : '—'} · {tu.price}</div>
@@ -244,8 +247,8 @@ const crumbs = [
       </nav>
     )}
 
-    <div class="screen-ft">
+    <PageFoot keys={credits}>
       農糧署批發行情，更新至民國 {roc(doc.lastDate)} · <MethodLink to="cropMarket" label="怎麼算" /> · <a href="/about/">資料說明</a><FeedbackLink />
-    </div>
+    </PageFoot>
   </div>
 </Base>

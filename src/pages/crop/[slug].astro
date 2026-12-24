@@ -2,7 +2,9 @@
 import { retailWhen, retailWhenLabel } from '../../lib/retail-when.mjs';
 import FeedbackLink from '../../components/FeedbackLink.astro';
 import { tcUnit } from '../../lib/unit.mjs';
-import SiteNav from '../../components/SiteNav.astro';
+import TopBar from '../../components/TopBar.astro';
+import Pic from '../../components/Pic.astro';
+import PageFoot from '../../components/PageFoot.astro';
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import MethodLink from '../../components/MethodLink.astro';
@@ -361,6 +363,7 @@ const pageTitle = ld && CATTY_TITLE.has(doc.slug)
       : `${titleName}批發價格與行情`;
 // 同一份資料交給 <Base crumbs>（BreadcrumbList）與畫面上的 <Breadcrumbs>
 const crumbs = [{ name: '找食材', path: '/crop/' }, { name: doc.name, path: `/crop/${doc.slug}/` }];
+const credits = [doc.slug];
 ---
 <Base
   {/* 搜尋的人打「小黃瓜批發價格」「今天菱角批價」（GSC 2026-09 查詢），標題先給「{品名}批發價格」＋最近交易日＋價格，
@@ -388,19 +391,17 @@ const crumbs = [{ name: '找食材', path: '/crop/' }, { name: doc.name, path: `
     unit: tu.price,
   }}
 >
-  <div class="shell screen">
-    <div class="screen-hd">
-      <a class="brand" href="/">好康 hó-khang</a>
-      <SiteNav />
-    </div>
+  <div class="v2 pg">
+    <TopBar />
 
-    <div>
+    <div class="pd">
+      <div class="pd-hd">
       <Breadcrumbs crumbs={crumbs} />
       <h1>
         {titleName}<span class="muted"> {v.text}</span>
         {doc.quality.indexable && doc.tcType !== 'N06' && (
           <button class="add-btn" data-add-slug={doc.slug} data-add-name={doc.name}
-                  style="font-size:var(--text-sm);vertical-align:middle;margin-left:0.75rem">＋ 加入買菜清單</button>
+>＋ 加入買菜清單</button>
         )}
       </h1>
       <p class="sub">
@@ -440,7 +441,10 @@ const crumbs = [{ name: '找食材', path: '/crop/' }, { name: doc.name, path: `
 
       {whyPricey && <p class="answer"><strong>{doc.name}為什麼這麼貴？</strong>{whyPricey}</p>}
 
-      <div class="kpi-row" style="margin-top:0.75rem">
+      </div>
+      <Pic k={doc.slug} name={doc.name} eager sizes="(min-width: 900px) 46vw, 100vw" />
+      {/* 價格那一格（is-tag）排成貼在照片上的紙板價牌，其餘三格是下面那一條；DOM 順序不變 */}
+      <div class="kpi-row">
         <div class="kpi">
           <div class="k">跟近三年同期比</div>
           <div class={`v ${dirClass(doc.change?.changePct)}`}>{doc.change ? changeWord(doc.change.changePct) : '—'}</div>
@@ -448,7 +452,7 @@ const crumbs = [{ name: '找食材', path: '/crop/' }, { name: doc.name, path: `
         </div>
         {doc.retail?.buy ? (
           // 有買點的品項：主數字是這週攤價，下面一行是「幾元以下可以買」（站主 2026-10-28）
-          <div class="kpi">
+          <div class="kpi is-tag">
             <div class="k">台中攤價（{retailWhenLabel(doc.retail)}）</div>
             <div class={`v ${VERDICT_CLASS[doc.retail.verdict] ?? ''}`}>{retailNow}</div>
             <div class="d">
@@ -457,7 +461,7 @@ const crumbs = [{ name: '找食材', path: '/crop/' }, { name: doc.name, path: `
             </div>
           </div>
         ) : doc.retail ? (
-          <div class="kpi">
+          <div class="kpi is-tag">
             <div class="k">台中零售實測</div>
             <div class="v">{doc.retail.perCatty}</div>
             {/* 訪價密度差很多（絲瓜天天有、柿子只有產季那幾週），不標的話兩者長得一樣 */}
@@ -469,7 +473,7 @@ const crumbs = [{ name: '找食材', path: '/crop/' }, { name: doc.name, path: `
             </div>
           </div>
         ) : (
-          <div class="kpi">
+          <div class="kpi is-tag">
             <div class="k">{doc.latest?.ym ? `${Number(doc.latest.ym.slice(5, 7))} 月批發均價` : '批發價'}</div>
             <div class="v">{price(doc.latest?.price)}</div>
             <div class="d">{tu.price} · 全國批發<MethodLink to="retail" /></div>
@@ -736,7 +740,7 @@ const crumbs = [{ name: '找食材', path: '/crop/' }, { name: doc.name, path: `
                   </div>
                 )}
                 {doc.chain?.comparable && (
-                  <div style={ty.show ? 'margin-top:1rem' : ''}>
+                  <div class={ty.show ? 'festival' : 'festival is-first'}>
                     <h3 class="sr-only">{doc.name}從產地到你手上，價格怎麼變的？</h3>
                     <div class="chain">
                       <div class="chain-step">
@@ -831,9 +835,9 @@ const crumbs = [{ name: '找食材', path: '/crop/' }, { name: doc.name, path: `
 
     <Faq items={faq} />
 
-    <div class="screen-ft">
+    <PageFoot keys={credits}>
       農糧署批發行情，更新至民國 {roc(doc.lastDate)} · <a href="/about/">資料說明</a><FeedbackLink />
-    </div>
+    </PageFoot>
   </div>
 
   <CmpStore />

@@ -1,0 +1,9 @@
+---
+// 內頁頁尾：來源、更新日與說明連結（slot），下面是這一頁用到的照片出處（CC 授權要求標示）。
+import PhotoCredits from './PhotoCredits.astro';
+const { keys = [] } = Astro.props;
+---
+<footer class="ft2">
+  <p><slot /></p>
+  <PhotoCredits keys={keys} />
+</footer>

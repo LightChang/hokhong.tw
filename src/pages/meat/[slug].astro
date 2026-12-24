@@ -1,7 +1,10 @@
 ---
 import { retailWhen, retailWhenLabel } from '../../lib/retail-when.mjs';
 import FeedbackLink from '../../components/FeedbackLink.astro';
-import SiteNav from '../../components/SiteNav.astro';
+import TopBar from '../../components/TopBar.astro';
+import { photoOf } from '../../lib/photos.mjs';
+import Pic from '../../components/Pic.astro';
+import PageFoot from '../../components/PageFoot.astro';
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import MethodLink from '../../components/MethodLink.astro';
@@ -77,6 +80,9 @@ const faq = [
 
 // 同一份資料交給 <Base crumbs>（BreadcrumbList）與畫面上的 <Breadcrumbs>
 const crumbs = [{ name: '肉蛋', path: '/meat/' }, { name: doc.item, path: `/meat/${slug}/` }];
+// 照片：這一項對到的台中零售欄（五花肉、雞蛋…）有照片就用，沒有就字卡
+const picKeys = [...cuts.map((c) => `meat/${c.column}`), `meat/${slug}`].sort((a, b) => (photoOf(a) ? 0 : 1) - (photoOf(b) ? 0 : 1));
+const credits = picKeys.slice(0, 1);
 ---
 <Base
   title={`${doc.item}${isHog ? '批發價格' : '產地行情'} ${titleDate} 每${titleUnit} ${price(doc.price)} 元${doc.changePct != null ? `｜${changeWord(doc.changePct)}` : ''} — 好康`}
@@ -96,13 +102,11 @@ const crumbs = [{ name: '肉蛋', path: '/meat/' }, { name: doc.item, path: `/me
     isBasedOn: isHog ? 'https://data.gov.tw/dataset/7296' : 'https://www.naif.org.tw/',
   }}
 >
-  <div class="shell screen">
-    <div class="screen-hd">
-      <a class="brand" href="/">好康 hó-khang</a>
-      <SiteNav />
-    </div>
+  <div class="v2 pg">
+    <TopBar />
 
-    <div>
+    <div class="pd">
+      <div class="pd-hd">
       <Breadcrumbs crumbs={crumbs} />
       <h1>{doc.item}<span class="muted"> {v.text}</span></h1>
       <p class="sub">
@@ -110,13 +114,15 @@ const crumbs = [{ name: '肉蛋', path: '/meat/' }, { name: doc.item, path: `/me
       </p>
       <p class="sr-only">{answer}</p>
 
-      <div class="kpi-row" style="margin-top:0.75rem">
+      </div>
+      <Pic k={picKeys} name={doc.item} eager sizes="(min-width: 900px) 46vw, 100vw" />
+      <div class="kpi-row">
         <div class="kpi">
           <div class="k">跟近三年同期比</div>
           <div class={`v ${dirClass(doc.changePct)}`}>{changeWord(doc.changePct)}</div>
           <div class="d">{doc.refPrice != null ? `常年約 ${price(doc.refPrice)} ${doc.unit}` : '資料不足'}</div>
         </div>
-        <div class="kpi">
+        <div class="kpi is-tag">
           <div class="k">目前價格</div>
           <div class="v">{price(doc.price)}</div>
           <div class="d">{doc.unit} · {doc.xunLabel}，{doc.days} 個報價日</div>
@@ -213,9 +219,9 @@ const crumbs = [{ name: '肉蛋', path: '/meat/' }, { name: doc.item, path: `/me
 
     <Faq items={faq} />
 
-    <div class="screen-ft">
+    <PageFoot keys={credits}>
       {sourceLine} · <MethodLink to="meat" label="怎麼算" /> · <a href="/about/">資料說明</a><FeedbackLink />
-    </div>
+    </PageFoot>
   </div>
   {mainCut && (
     <script is:inline>

@@ -1,6 +1,6 @@
 ---
-// 全站導覽列的唯一來源（頁首 .screen-hd、首頁 .home-hd、Base 的 site-hd 都用這個）。
-// 手機寬度放不下一行時由 CSS 折行（.screen-hd nav / .home-hd nav 的 flex-wrap），不裁切。
+// 全站導覽列的唯一來源（頁首 TopBar 用這個）。
+// 手機收進「選單」、寬螢幕一列，見 TopBar.astro。
 // 「N 月當季」連到這個月（日曆月，src/lib/season-month.mjs）的當季蔬果頁（站主 2026-09-28 核可 /season/、/today/ 兩種頁型）。
 import { seasonData } from '../lib/pagedata.mjs';
 const sd = await seasonData();

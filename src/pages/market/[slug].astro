@@ -1,7 +1,9 @@
 ---
 import FeedbackLink from '../../components/FeedbackLink.astro';
 import { tcUnit } from '../../lib/unit.mjs';
-import SiteNav from '../../components/SiteNav.astro';
+import TopBar from '../../components/TopBar.astro';
+import PicRow from '../../components/PicRow.astro';
+import PageFoot from '../../components/PageFoot.astro';
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import MethodLink from '../../components/MethodLink.astro';
@@ -210,6 +212,10 @@ const flowerAnswer = tc === 'N06' && leadItems.length
 const ffMkt = tc === 'N06' ? Object.values((await festivalFlower())?.byFestival ?? {}).filter((x) => x.page && x.flowers.length) : [];
 // 同一份資料交給 <Base crumbs>（BreadcrumbList）與畫面上的 <Breadcrumbs>
 const crumbs = [{ name: '市場', path: '/market/' }, { name: gm.fullName ?? name, path: `/market/${slug}/` }];
+// 頁首照片：這個市場到貨最多的品項（沒有各市場的實景照，不拿台北果菜市場的照片代替）
+const pics = [...leadItems, ...[...(day?.items ?? [])].sort((a, b) => (b.volume ?? 0) - (a.volume ?? 0))]
+  .filter((x, i, a) => a.findIndex((y) => y.slug === x.slug) === i).slice(0, 12).map((x) => ({ k: x.slug, name: x.name }));
+const credits = pics.map((x) => x.k);
 ---
 <Base
   {/* 標題用搜尋者的詞。GSC 實測（2026-09-25 抓近 28 天）：市場頁吃掉全站 40% 曝光、
@@ -233,15 +239,13 @@ const crumbs = [{ name: '市場', path: '/market/' }, { name: gm.fullName ?? nam
     unit: tu.price,
   }}
 >
-  <div class="shell screen">
-    <div class="screen-hd">
-      <a class="brand" href="/">好康 hó-khang</a>
-      <SiteNav />
-    </div>
+  <div class="v2 pg">
+    <TopBar />
 
-    <div>
+    <div class="mkd">
+      <div class="mkd-hd">
       <Breadcrumbs crumbs={crumbs} />
-      <h1>{heading}<a class="nav-btn" style="margin-left:0.75rem;vertical-align:middle" target="_blank" rel="noopener"
+      <h1>{heading}<a class="nav-btn" target="_blank" rel="noopener"
         href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(navDest)}`}>📍 導航</a></h1>
       <p class="sub">
         {nm.full} · {kindLabel} · 行情站寫「{rawName}」· 代號 {doc.code}
@@ -259,7 +263,9 @@ const crumbs = [{ name: '市場', path: '/market/' }, { name: gm.fullName ?? nam
       {pair && <p class="sub"><a class="nav-btn" href={pair.href}>{isPrimary ? `${tcLabel(pairTc)}行情看這裡：${pair.text}` : `看${pair.text}`} →</a></p>}
       <p class="sr-only">{answer}</p>
 
-      <section class="lead" aria-labelledby="lead-hd">
+      </div>
+
+      <section class="mk-board mkd-lead" aria-labelledby="lead-hd">
         <h2 id="lead-hd">{leadHeading}{dayMd ? ` ${dayMd}` : ''}</h2>
         {cal ? (
           <p class="open-tmr" id="open-tmr" data-cal={JSON.stringify(cal)}>
@@ -321,6 +327,7 @@ const crumbs = [{ name: '市場', path: '/market/' }, { name: gm.fullName ?? nam
           </table>
         )}
       </section>
+      <PicRow items={pics} max={4} fill sizes="(min-width: 900px) 20vw, 50vw" />
     </div>
 
     {tabs.length > 0 ? (
@@ -507,9 +514,9 @@ const crumbs = [{ name: '市場', path: '/market/' }, { name: gm.fullName ?? nam
       </nav>
     )}
 
-    <div class="screen-ft">
+    <PageFoot keys={credits}>
       {sourceLine} · <a href="/about/">資料說明</a><FeedbackLink />
-    </div>
+    </PageFoot>
   </div>
 
   <CmpStore />

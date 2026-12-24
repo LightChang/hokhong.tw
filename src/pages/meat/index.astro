@@ -1,6 +1,9 @@
 ---
 import FeedbackLink from '../../components/FeedbackLink.astro';
-import SiteNav from '../../components/SiteNav.astro';
+import TopBar from '../../components/TopBar.astro';
+import Pic from '../../components/Pic.astro';
+import PageHead from '../../components/PageHead.astro';
+import PageFoot from '../../components/PageFoot.astro';
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import MethodLink from '../../components/MethodLink.astro';
@@ -25,6 +28,8 @@ const answer = `台灣毛豬、白肉雞、紅羽土雞、雞蛋、鴨蛋、肉�
   + `資料截至民國 ${roc(idx.lastDate)}。`;
 // 同一份資料交給 <Base crumbs>（BreadcrumbList）與畫面上的 <Breadcrumbs>
 const crumbs = [{ name: '肉蛋', path: '/meat/' }];
+const pics = [['meat/五花肉', '五花肉'], ['meat/雞蛋', '雞蛋'], ['meat/土雞', '土雞'], ['meat/鴨蛋', '鴨蛋']].map(([k, name]) => ({ k, name }));
+const credits = [...pics.map((x) => x.k), 'meat/goose'];
 ---
 <Base
   title="肉蛋行情：豬肉、雞、蛋價格現在貴嗎 — 好康 hó-khang"
@@ -34,17 +39,14 @@ const crumbs = [{ name: '肉蛋', path: '/meat/' }];
   crumbs={crumbs}
   itemList={idx.items.map((m) => ({ name: m.item, path: `/meat/${m.slug}/` }))}
 >
-  <div class="shell screen">
-    <div class="screen-hd">
-      <a class="brand" href="/">好康 hó-khang</a>
-      <SiteNav />
-    </div>
+  <div class="v2 pg">
+    <TopBar />
 
-    <div>
+    <PageHead pics={pics} max={4} layout="strip">
       <Breadcrumbs crumbs={crumbs} />
-      <h1 class="sr-only">肉蛋行情</h1>
+      <h1>肉蛋行情</h1>
       <p class="sr-only">{answer}</p>
-    </div>
+    </PageHead>
 
     <section class="callout" id="baiji-price" aria-labelledby="baiji-price-hd">
       <h2 id="baiji-price-hd">白肉雞價格</h2>
@@ -85,7 +87,8 @@ const crumbs = [{ name: '肉蛋', path: '/meat/' }];
               <tbody>
                 {g.items.map((m) => (
                   <tr>
-                    <th scope="row">
+                    <th scope="row" class="has-pic">
+                      <Pic k={[...(m.retail ?? []).map((r) => `meat/${r.column}`), `meat/${m.slug}`]} name={m.item} size="s" deco />
                       <a class="rl" href={`/meat/${m.slug}/`}>{m.item}</a>
                       <span class="sub">
                         <span class="g">{m.group}</span>
@@ -112,8 +115,8 @@ const crumbs = [{ name: '肉蛋', path: '/meat/' }];
       </div>
     </div>
 
-    <div class="screen-ft">
+    <PageFoot keys={credits}>
       {idx.xunLabel} · 更新至民國 {roc(idx.lastDate)} · <a href="/about/">資料說明</a><FeedbackLink />
-    </div>
+    </PageFoot>
   </div>
 </Base>

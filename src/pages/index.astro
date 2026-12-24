@@ -3,7 +3,6 @@ import FeedbackLink from '../components/FeedbackLink.astro';
 import TopBar from '../components/TopBar.astro';
 import Pic from '../components/Pic.astro';
 import PhotoCredits from '../components/PhotoCredits.astro';
-import '../styles/v2.css';
 import Base from '../layouts/Base.astro';
 import MethodLink from '../components/MethodLink.astro';
 import HomeWeek from '../components/HomeWeek.astro';
@@ -43,7 +42,7 @@ const fesNamed = fesList
   : [];
 
 // 首頁分頁「這週青菜／這週水果／這週肉類」（站主 2026-09-28）。蔬果依類別切（transform 的 home.byType），
-// 三塊依序是當季、划算、先別買（站主 2026-10-28：先看這個月有什麼，再看便不便宜）。
+// 三塊依序是划算、先別買、當季（站主 2026-12-24）。
 // 右欄主數字是價格（每公斤存進 perKg，畫面照使用者選的單位換算），左欄小字講這個價是零售還是批發。
 // 有台中實測的品項給這週攤價與買點（transform 的 retail.week / buy / verdict），划算／先別買也是照攤價判的
 // 地區版（region＝north／central／south）：批發價是該區的，小字寫「北部批發價」；該區量不夠、
@@ -64,8 +63,7 @@ const altRow = (a, src, region) => {
   return { name: a.name, href: `/crop/${a.slug}/`, perKg: p.src === src ? p.perKg : null };
 };
 const alsoOf = (c) => (c.also?.length ? `又叫${c.also[0]}` : '');
-// 順序：划算、先別買、當季。2026-10-28 站主定的是當季在前；2026-12-24 改版要求「這週划算的品項與價格」
-// 在手機第一個畫面看得到，所以划算移到最前面。
+// 順序：划算、先別買、當季（站主 2026-12-24 定案，取代 2026-10-28 的當季在前）；第一段小標是「划算的青菜／水果／肉蛋」。
 const weekCols = (t, what, region = null) => !t ? [] : [
   { kind: 'cheap', title: `划算的${what}`, rows: t.cheap.map((c) => cropRow(c, { also: alsoOf(c) }, region)) },
   { kind: 'pricey', title: '這些先別買', rows: t.pricey.map((c) => cropRow(c, c.alternatives?.length

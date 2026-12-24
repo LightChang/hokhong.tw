@@ -1,0 +1,13 @@
+---
+// 內頁頁首：一邊是標題與答案句（slot），一邊是這一頁講到的品項照片（PicRow）。
+// layout='strip'：照片在標題下面排成一整條（當季頁）。沒有照片就只剩文字，文字欄放寬。
+import PicRow from './PicRow.astro';
+import { photoOf } from '../lib/photos.mjs';
+interface Props { pics?: { k: string | string[]; name: string }[]; max?: number; layout?: 'side' | 'strip'; caption?: boolean }
+const { pics = [], max = 4, layout = 'side', caption = true } = Astro.props;
+const has = pics.some((p) => [p.k].flat().some((k) => photoOf(k)));
+---
+<div class={`ph ph-${layout}${has ? '' : ' no-pic'}`}>
+  <div class="ph-hd"><slot /></div>
+  {has && <PicRow items={pics} max={max} caption={caption} sizes={layout === 'strip' ? '(min-width: 900px) 17vw, 34vw' : '(min-width: 900px) 30vw, 50vw'} />}
+</div>

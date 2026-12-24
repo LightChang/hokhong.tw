@@ -1,0 +1,18 @@
+---
+// 一組品項照片（每張左下角標品名）。items 由頁面從自己的資料挑；同一張照片不重複、沒有登錄照片的略過。
+// fill：照片不到 max 張時用字卡補滿（花卉市場還沒有照片）。
+// 品名標籤與字卡的字都走 CSS（data-w），不在 HTML 多出一份品名文字；圖片的 alt 就是品名。
+import Pic from './Pic.astro';
+import { photoOf } from '../lib/photos.mjs';
+interface Props { items: { k: string | string[]; name: string }[]; max?: number; fill?: boolean; caption?: boolean; eager?: boolean; sizes?: string }
+const { items = [], max = 4, fill = false, caption = true, eager = true, sizes = '(min-width: 900px) 30vw, 50vw' } = Astro.props;
+const fileOf = (p) => [p.k].flat().map(photoOf).find(Boolean)?.file ?? null;
+const seen = new Set();
+const withPic = items.filter((p) => { const f = fileOf(p); if (!f || seen.has(f)) return false; seen.add(f); return true; });
+const shown = [...withPic, ...(fill ? items.filter((p) => !fileOf(p)) : [])].slice(0, max);
+---
+{shown.length > 0 && (
+  <ul class="ph-pics" data-n={shown.length}>
+    {shown.map((p, i) => <li data-w={caption && fileOf(p) ? p.name : undefined}><Pic k={p.k} name={p.name} eager={eager && i === 0} sizes={sizes} /></li>)}
+  </ul>
+)}

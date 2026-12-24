@@ -1,6 +1,10 @@
 ---
 import FeedbackLink from '../../components/FeedbackLink.astro';
-import SiteNav from '../../components/SiteNav.astro';
+import TopBar from '../../components/TopBar.astro';
+import { photoOf } from '../../lib/photos.mjs';
+import Pic from '../../components/Pic.astro';
+import PageHead from '../../components/PageHead.astro';
+import PageFoot from '../../components/PageFoot.astro';
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import MethodLink from '../../components/MethodLink.astro';
@@ -19,6 +23,7 @@ const cropGroup = (tc) => ({
   key: tc, label: TC_LABEL[tc],
   items: idx.crops.filter((c) => c.tcType === tc && c.indexable && c.name).map((c) => ({
     href: `/crop/${c.slug}/`, name: c.name, seasonal: c.seasonal,
+    pic: c.slug,
     sub: c.official !== c.name ? `行情站：${c.official}` : null,
     changePct: c.changePct,
   })),
@@ -32,6 +37,7 @@ const groups = [
     key: 'MEAT', label: '肉蛋', hidden: 0,
     items: meat.items.map((m) => ({
       href: `/meat/${m.slug}/`, name: m.item, seasonal: false,
+      pic: [...(m.retail ?? []).map((r) => `meat/${r.column}`), `meat/${m.slug}`],
       sub: `${m.group} · ${m.unit === '元/公斤' ? '批發' : '產地'}`,
       changePct: m.changePct,
     })),
@@ -48,6 +54,9 @@ const nFruit = groups.find((g) => g.key === 'N05')?.items.length ?? 0;
 const nMeat = groups.find((g) => g.key === 'MEAT')?.items.length ?? 0;
 const intro = `${nVeg} 種蔬菜、${nFruit} 種水果${nMeat ? `與 ${nMeat} 種肉蛋` : ''}的批發價格，更新至民國 ${roc(idx.lastDate)}。`
   + `點品名看最近交易日的批發價、跟常年比貴不貴、各市場價差。`;
+// 頁首照片：這時候當季、比常年便宜最多的蔬果
+const pics = idx.crops.filter((c) => c.tcType !== 'N06' && c.seasonal && c.indexable && photoOf(c.slug)).sort((a, b) => (a.changePct ?? 999) - (b.changePct ?? 999)).map((c) => ({ k: c.slug, name: c.name }));
+const credits = groups.flatMap((g) => g.items.map((c) => [c.pic].flat().find((k) => photoOf(k)))).filter(Boolean);
 ---
 <Base
   title={`蔬菜水果批發價格總覽 ${md}｜全部品項行情 — 好康`}
@@ -57,22 +66,19 @@ const intro = `${nVeg} 種蔬菜、${nFruit} 種水果${nMeat ? `與 ${nMeat} �
   crumbs={crumbs}
   itemList={groups.flatMap((g) => g.items.map((c) => ({ name: c.name, path: c.href })))}
 >
-  <div class="shell screen">
-    <div class="screen-hd">
-      <a class="brand" href="/">好康 hó-khang</a>
-      <SiteNav />
-    </div>
+  <div class="v2 pg">
+    <TopBar />
 
-    <div>
+    <PageHead pics={pics} max={5}>
       <Breadcrumbs crumbs={crumbs} />
       <h1>蔬菜水果批發價格總覽</h1>
       <p class="sub">{intro}</p>
-      <div class="list-tools" style="margin-top:0.75rem">
+      <div class="list-tools">
         <label class="sr-only" for="cs-q">搜尋食材</label>
         <input id="cs-q" type="search" placeholder="找食材，例如 高麗菜、雞蛋" autocomplete="off" />
         <span class="count" id="cs-count"></span>
       </div>
-    </div>
+    </PageHead>
 
     {/* 搜尋結果：跨蔬菜／水果／肉蛋／花卉，不必先選對分頁 */}
     <div id="cs-result" hidden>
@@ -93,10 +99,11 @@ const intro = `${nVeg} 種蔬菜、${nFruit} 種水果${nMeat ? `與 ${nMeat} �
               <span>品項</span>
               <span class="num">跟常年同旬比</span>
             </div>
-            <ul class="rows two-col" style="margin-top:0">
+            <ul class="rows two-col">
               {g.items.map((c) => (
                 <li>
                   <a href={c.href}>
+                    <Pic k={c.pic} name={c.name} size="s" deco />
                     <span class="nm">
                       {c.name}
                       {c.seasonal && <span class="season-tag"> · 當季</span>}
@@ -128,17 +135,17 @@ const intro = `${nVeg} 種蔬菜、${nFruit} 種水果${nMeat ? `與 ${nMeat} �
       </nav>
     )}
 
-    <div class="screen-ft">
+    <PageFoot keys={credits}>
       蔬果花卉為農糧署批發行情，肉蛋見<a href="/about/">資料說明</a> · 更新至民國 {roc(idx.lastDate)}<FeedbackLink />
-    </div>
+    </PageFoot>
   </div>
 
   <script type="application/json" id="cs-source" set:html={JSON.stringify([
     ...idx.crops.filter((c) => c.name).map((c) => ({
       u: `/crop/${c.slug}/`, n: c.name, o: c.official, t: c.tcType, p: c.changePct, q: c.seasonal ? 1 : 0, i: c.indexable ? 1 : 0,
-      k: searchKey(c.slug, c.name, c.official, commonAlso(c.official)), a: aliasTerms(c.slug, commonAlso(c.official)),
+      k: searchKey(c.slug, c.name, c.official, commonAlso(c.official)), a: aliasTerms(c.slug, commonAlso(c.official)), f: photoOf(c.slug)?.file,
     })),
-    ...meat.items.map((m) => ({ u: `/meat/${m.slug}/`, n: m.item, o: '', t: 'MEAT', p: m.changePct, q: 0, i: 1, k: searchKey(m.slug, m.item, m.group), a: aliasTerms(m.slug) })),
+    ...meat.items.map((m) => ({ u: `/meat/${m.slug}/`, n: m.item, o: '', t: 'MEAT', p: m.changePct, q: 0, i: 1, k: searchKey(m.slug, m.item, m.group), a: aliasTerms(m.slug), f: (m.retail ?? []).map((r) => photoOf(`meat/${r.column}`)).find(Boolean)?.file })),
   ])} />
   <script type="application/json" id="cs-hints" set:html={JSON.stringify(searchHints())} />
   <script is:inline set:html={SEARCH_NORM_JS} />
@@ -181,6 +188,7 @@ const intro = `${nVeg} 種蔬菜、${nFruit} 種水果${nMeat ? `與 ${nMeat} �
         tabs.hidden = true; box.hidden = false;
         rows.innerHTML = hit.map((c) => `<li>
           <a href="${c.u}">
+            ${c.f ? `<span class="pic"><img src="/photos/${c.f}-s.webp" width="240" height="180" alt="" loading="lazy" /></span>` : `<span class="pic pic-word" data-len="${c.n.length > 3 ? 'l' : 's'}" aria-hidden="true"><b data-w="${c.n}"></b></span>`}
             <span class="nm">${c.n}${c.q ? '<span class="season-tag"> · 當季</span>' : ''}
               <span class="sub">${LABEL[c.t] || ''}${via(c) ? ' · 也叫' + via(c) : c.o && c.o !== c.n ? ' · 行情站：' + c.o : ''}${c.i ? '' : ' · 交易量少'}</span></span>
             <span class="num tabular ${dir(c.p)}">${c.p == null ? '' : `<i class="${lv(c.p)}" title="${lvText(c.p)}" aria-hidden="true"></i>`}${word(c.p)}</span>
