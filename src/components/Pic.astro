@@ -1,0 +1,19 @@
+---
+// 品項照片。有登錄（overrides/crop-photos.json）就出照片；沒有就出字卡：品名直接當圖，不放替代圖片。
+// size='s' 用 240 寬的小圖（清單列）；eager 給首屏那一張。
+import { photoOf } from '../lib/photos.mjs';
+interface Props { k: string | string[]; name: string; size?: 's' | 'l'; eager?: boolean; sizes?: string }
+const { k, name, size = 'l', eager = false, sizes = '(min-width: 900px) 30vw, 50vw' } = Astro.props;
+const p = [k].flat().map(photoOf).find(Boolean) ?? null;
+const word = name.replace(/（.*?）/g, '');
+const fruit = [k].flat()[0]?.startsWith('n05');
+---
+{p ? (
+  <span class="pic"><img src={`/photos/${p.file}${size === 's' ? '-s' : ''}.webp`}
+    srcset={size === 's' ? undefined : `/photos/${p.file}-s.webp ${p.sw ?? 240}w, /photos/${p.file}.webp ${p.w}w`} sizes={size === 's' ? undefined : sizes}
+    width={size === 's' ? 240 : p.w} height={size === 's' ? Math.round(240 * p.h / p.w) : p.h} alt={p.alt ?? name}
+    style={p.pos ? `object-position:${p.pos}` : undefined}
+    loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" /></span>
+) : (
+  <span class={`pic pic-word${fruit ? ' is-fruit' : ''}`} data-len={[...word].length > 3 ? 'l' : 's'} style={`--n:${[...word].length}`} aria-hidden="true"><b>{word}</b></span>
+)}

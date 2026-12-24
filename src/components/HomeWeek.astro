@@ -1,49 +1,110 @@
 ---
-// 首頁「這週青菜／這週水果／這週肉類」共用的欄位版面。資料在 index.astro 組好（同一套漲跌與價格），
+// 首頁「這週青菜／這週水果／這週肉類」共用的版面。資料在 index.astro 組好（同一套漲跌與價格），
 // 這裡只負責畫。沒有品項的欄不畫；全部沒有就顯示 empty（不捏造品項）。
-// 右欄主數字是「一斤多少錢」（站主 2026-10-28：買菜的人先看價錢，便宜幾 % 是輔助），
-// 下面一行：有台中實測的品項給買點（「38 元/斤以下可買」），沒有的才給批發價比常年便宜／貴幾 %。
+// 三種判斷用三種版面，不靠顏色分（2026-12-24 改版，色弱也分得出來）：
+//   划算＝大照片＋紙板價牌；先別買＝窄列、小照片蓋斜線、直接寫改買什麼；當季／差不多＝一排小照片。
+// 主數字是「一斤多少錢」（站主 2026-10-28：買菜的人先看價錢，便宜幾 % 是輔助），
+// 下面一行：有台中實測的品項給買點（「38 以下可買」），沒有的才給批發價比常年便宜／貴幾 %。
 // 價格以每公斤存在 data-kg，由 UnitSwitch 換成使用者選的單位。
 import { changeWord, dirClass } from '../lib/pagedata.mjs';
 import { pxHtml } from '../lib/unit.mjs';
+import Pic from './Pic.astro';
+import UnitSwitch from './UnitSwitch.astro';
 
-interface Row { href: string; name: string; seasonal?: boolean; sub?: string; perKg?: number | null; buyKg?: number | null; verdict?: string | null; changePct: number | null }
-interface Col { title: string; cls?: string; rows: Row[] }
-interface Props { cols: Col[]; empty: string; more?: { href: string; label: string } }
-const { cols, empty, more } = Astro.props;
+interface Row { href: string; pic: string | string[]; name: string; seasonal?: boolean; src?: string; also?: string; origin?: string; alts?: { name: string; href: string; perKg: number | null }[]; perKg?: number | null; buyKg?: number | null; verdict?: string | null; changePct: number | null }
+interface Col { kind: 'cheap' | 'pricey' | 'plain'; title: string; rows: Row[] }
+interface Props { cols: Col[]; empty: string; more?: { href: string; label: string }; eager?: boolean }
+const { cols, empty, more, eager = false } = Astro.props;
 const shown = cols.filter((c) => c.rows.length > 0);
+const cheap = shown.find((c) => c.kind === 'cheap');
+const first = shown[0]?.kind;   // 單位切換放在第一段標題旁邊
+const pricey = shown.find((c) => c.kind === 'pricey');
+const plain = shown.find((c) => c.kind === 'plain');
+// 同一樣菜已經在「划算」或「先別買」出現過，照片只出現一次，當季那邊改成一行字
+const above = new Set([...(cheap?.rows ?? []), ...(pricey?.rows ?? [])].map((r) => r.href + r.name));
+const plainPics = plain?.rows.filter((r) => !above.has(r.href + r.name)) ?? [];
+const plainText = plain?.rows.filter((r) => above.has(r.href + r.name)) ?? [];
 // 攤價到買點是綠、比平常貴一成以上是紅（判準在 transform/retail-buy.mjs 的 retailVerdict）
 const VERDICT_CLASS = { cheap: 'down', pricey: 'up' };
+const second = (c: Row) => c.buyKg != null
+  ? { cls: VERDICT_CLASS[c.verdict ?? ''] ?? '', kg: c.buyKg, html: pxHtml(c.buyKg, undefined, 'buy') }
+  : { cls: dirClass(c.changePct), kg: null, html: c.changePct == null ? '' : changeWord(c.changePct) };
 ---
-{shown.length > 0 ? (
-  <div class="home-main">
-    {shown.map((col) => (
-      <div class="home-col">
-        <h2 class={col.cls}>{col.title}</h2>
-        <ul class="home-list">
-          {col.rows.map((c) => (
-            <li>
-              <a href={c.href}>
-                <span>
-                  <span class="home-nm">{c.name}</span>
-                  {c.seasonal && <span class="season-tag"> · 當季</span>}
-                  {c.sub && <span class="home-sub">{c.sub}</span>}
-                </span>
-                <span class="home-r">
-                  {c.perKg != null && <span class="home-px" data-kg={c.perKg} set:html={pxHtml(c.perKg)} />}
-                  {/* 已按漲跌排序、文字也已上紅綠，不再加色塊 */}
-                  {c.buyKg != null
-                    ? <span class={`home-chg ${VERDICT_CLASS[c.verdict ?? ''] ?? ''}`} data-kg={c.buyKg} data-fmt="buy" set:html={pxHtml(c.buyKg, undefined, 'buy')} />
-                    : <span class={`home-chg ${dirClass(c.changePct)}`}>{changeWord(c.changePct)}</span>}
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    ))}
-  </div>
-) : (
-  <p class="note">{empty}</p>
+{shown.length === 0 && <p class="wk-empty">{empty}</p>}
+
+{cheap && (
+  <section class="wk-cheap">
+    <div class="wk-hd"><h2>{cheap.title}</h2><UnitSwitch label="" /></div>
+    <ul class="wall" data-n={cheap.rows.length}>
+      {cheap.rows.map((c, i) => { const s = second(c); return (
+        <li>
+          <a href={c.href}>
+            <Pic k={c.pic} name={c.name} eager={eager && i === 0} sizes={i === 0 ? '(min-width: 900px) 40vw, 100vw' : '(min-width: 900px) 20vw, 50vw'} />
+            <span class="tag">
+              <span class="tag-nm">{c.name}{c.seasonal && <small>當季</small>}</span>
+              {c.perKg != null && <span class="px" data-kg={c.perKg} set:html={pxHtml(c.perKg)} />}
+              <span class="tag-sub"><span class="src">{c.src}</span> <span class={`chg ${s.cls}`} data-kg={s.kg} data-fmt={s.kg != null ? 'buy' : undefined} set:html={s.html} /></span>
+              {c.also && <span class="tag-also">{c.also}</span>}
+            </span>
+          </a>
+        </li>
+      ); })}
+    </ul>
+  </section>
 )}
-{more && <p class="note"><a href={more.href}>{more.label}</a></p>}
+
+{pricey && (
+  <section class="wk-pricey">
+    <div class="wk-hd"><h2>{pricey.title}</h2>{first === 'pricey' && <UnitSwitch label="" />}</div>
+    <ul class="skip">
+      {pricey.rows.map((c) => { const s = second(c); return (
+        <li>
+          <a class="skip-main" href={c.href}>
+            <Pic k={c.pic} name={c.name} size="s" />
+            <span class="skip-nm">{c.name}{c.seasonal && <small>當季</small>}<span class="src">{c.src}{c.also && `，${c.also}`}</span></span>
+            <span class="skip-px">{c.perKg != null && <span class="px" data-kg={c.perKg} set:html={pxHtml(c.perKg)} />}
+              <span class={`chg ${s.cls}`} data-kg={s.kg} data-fmt={s.kg != null ? 'buy' : undefined} set:html={s.html} /></span>
+          </a>
+          {c.alts && c.alts.length > 0 && (
+            <p class="swap"><span>改買</span>{c.alts.map((a) => <a href={a.href}>{a.name}{a.perKg != null && <span class="px" data-kg={a.perKg} set:html={pxHtml(a.perKg)} />}</a>)}</p>
+          )}
+        </li>
+      ); })}
+    </ul>
+  </section>
+)}
+
+{plain && (
+  <section class="wk-plain">
+    <div class="wk-hd"><h2>{plain.title}</h2>{first === 'plain' && <UnitSwitch label="" />}</div>
+    <div class="shelf-wrap" style={`--span:${(6 - plainPics.length % 6) % 6 || 6}`}>
+    {plainPics.length > 0 && (
+      <ul class="shelf" tabindex="0" aria-label={plain.title}>
+        {plainPics.map((c) => { const s = second(c); return (
+          <li>
+            <a href={c.href}>
+              <Pic k={c.pic} name={c.name} sizes="(min-width: 900px) 16vw, 40vw" />
+              <span class="shelf-nm">{c.name}</span>
+              {c.perKg != null && <span class="px" data-kg={c.perKg} set:html={pxHtml(c.perKg)} />}
+              <span class={`chg ${s.cls}`} data-kg={s.kg} data-fmt={s.kg != null ? 'buy' : undefined} set:html={s.html} />
+              <span class="src">{c.src}{c.origin && <> <span class="nb">{c.origin}</span></>}</span>
+            </a>
+          </li>
+        ); })}
+      </ul>
+    )}
+    {plainText.length > 0 && (
+      <ul class="also-in">
+        {plainText.map((c) => { const s = second(c); return (
+          <li><a href={c.href}>
+            <span class="also-nm">{c.name}<span class="src">{c.src}{c.origin && ` ${c.origin}`}</span></span>
+            <span class="skip-px">{c.perKg != null && <span class="px" data-kg={c.perKg} set:html={pxHtml(c.perKg)} />}
+              <span class={`chg ${s.cls}`} data-kg={s.kg} data-fmt={s.kg != null ? 'buy' : undefined} set:html={s.html} /></span>
+          </a></li>
+        ); })}
+      </ul>
+    )}
+    </div>
+  </section>
+)}
+{more && <p class="wk-more"><a href={more.href}>{more.label}</a></p>}

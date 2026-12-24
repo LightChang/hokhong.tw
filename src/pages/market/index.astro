@@ -1,9 +1,13 @@
 ---
 import FeedbackLink from '../../components/FeedbackLink.astro';
-import SiteNav from '../../components/SiteNav.astro';
+import TopBar from '../../components/TopBar.astro';
+import Pic from '../../components/Pic.astro';
+import PhotoCredits from '../../components/PhotoCredits.astro';
+import { hotMarkets } from '../../lib/hot-markets.mjs';
+import '../../styles/v2.css';
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import { siteIndex, market, marketNames, marketRest, MIX_TEXT, roc, price, volume, shortDate, TC_LABEL, restDate } from '../../lib/pagedata.mjs';
+import { siteIndex, marketNames, marketRest, MIX_TEXT, roc, price, volume, TC_LABEL, restDate } from '../../lib/pagedata.mjs';
 
 const idx = await siteIndex();
 // 名稱與座標讀對照表 overrides/market-names.json（見 pagedata.mjs marketNames）
@@ -23,26 +27,13 @@ const groups = ['N04', 'N05', 'N06'].map((tc) => ({
 const crumbs = [{ name: '市場', path: '/market/' }];
 
 // 熱門市場最近交易日行情（2026-12-23）：Bing「台北果菜市場交易行情（查詢）」「台北一市…」「溪湖…查詢」都落在這頁、
-// 有曝光沒點擊，原本頁首只有定位鈕與休市說明，答不到。順序照查詢量：台北一市、二市（蔬菜、水果各一列）、溪湖、其他。
-// 數字全部是 /market/<市場>/ 同一份 latestDay（emit-page），每列標自己的交易日——各市場休市日不同，最近一天不一定同一天。
-// 名單是設計常數；市場頁不存在或不可收錄就跳過那列。
-const HOT = [['109', 'N04'], ['109', 'N05'], ['104', 'N04'], ['104', 'N05'], ['514', 'N04'], ['400', 'N04'], ['241', 'N04'], ['648', 'N04'], ['220', 'N04'], ['800', 'N04']];
-const ALIAS = { 109: '台北一市', 104: '台北二市' };   // 查詢用的簡稱，跟正式名稱並列
-const hot = (await Promise.all(HOT.map(async ([code, tc]) => {
-  const m = idx.markets.find((x) => x.code === code && x.tcType === tc && x.indexable);
-  if (!m) return null;
-  const doc = await market(m.slug);
-  const day = doc.latestDay;
-  const items = (day?.items ?? []).filter((x) => x.price > 0 && x.volume > 0).sort((a, b) => b.volume - a.volume);
-  if (!items.length) return null;
-  return {
-    code, slug: m.slug, kind: TC_LABEL[tc], name: marketNames(code, tc, m.name).title, alias: ALIAS[code] ?? null,
-    date: day.date, md: shortDate(day.date, idx.lastDate), volume: doc.daily.find((x) => x.d === day.date)?.volume ?? null,
-    count: day.items.length, top: items.slice(0, 4),
-  };
-}))).filter(Boolean);
+// 有曝光沒點擊，原本頁首只有定位鈕與休市說明，答不到。名單與取數在 lib/hot-markets.mjs（首頁共用）。
+const hot = await hotMarkets();
 const topText = (r, n) => r.top.slice(0, n).map((x) => `${x.name} ${price(x.price)} 元`).join('、');
 const tp = hot.filter((r) => r.alias);
+const rest = hot.filter((r) => !r.alias);
+// 行情看板：蔬菜、水果各一段，左一市右二市，同一段並排比
+const board = ['蔬菜', '水果'].map((kind) => ({ kind, cols: tp.filter((r) => r.kind === kind) })).filter((g) => g.cols.length);
 const nMkt = new Set(idx.markets.filter((m) => m.indexable).map((m) => `${m.tcType === 'N06' ? 'F' : 'P'}${m.code}`)).size;
 const descLead = tp[0] ? `${tp[0].alias} ${tp[0].md} ${topText(tp[0], 2)}（每公斤）；` : '';
 const h1 = '果菜市場交易行情查詢';
@@ -57,41 +48,58 @@ const h1 = '果菜市場交易行情查詢';
     name: gOf(m).fullName, path: `/market/${m.slug}/`,
   })))}
 >
-  <div class="shell screen">
-    <div class="screen-hd">
-      <a class="brand" href="/">好康 hó-khang</a>
-      <SiteNav />
-    </div>
+  <div class="v2 mkt2">
+    <TopBar />
 
-    <div>
-      <Breadcrumbs crumbs={crumbs} />
-      <h1>{h1}</h1>
-      {tp.length > 0 && (
-        <p class="answer">
-          {tp.filter((r) => r.kind === '蔬菜').map((r, k, a) => <><a href={`/market/${r.slug}/`}>{r.alias}</a> {r.md} 每公斤{topText(r, 2)}{k < a.length - 1 ? '；' : '。'}</>)}
-        </p>
+    <div class="mk-top">
+      <div class="mk-hd">
+        <Breadcrumbs crumbs={crumbs} />
+        <h1>{h1}</h1>
+        {tp.length > 0 && (
+          <p class="answer">
+            {tp.filter((r) => r.kind === '蔬菜').map((r, k, a) => <><a href={`/market/${r.slug}/`}>{r.alias}</a> {r.md} 每公斤{topText(r, 2)}{k < a.length - 1 ? '；' : '。'}</>)}
+          </p>
+        )}
+      </div>
+
+      {hot.length > 0 && (
+        <section class="mk-board" aria-labelledby="hot-hd">
+          <h2 id="hot-hd">台北一市、二市與熱門市場最近交易日行情</h2>
+          {board.map((g) => (
+            <div class="bd-row">
+              {g.cols.map((r) => (
+                <div class="bd-col">
+                  <h3>{r.alias}<span>{g.kind}</span></h3>
+                  <dl>{r.top.map((x) => <div><dt>{x.name}</dt><dd class="tabular">{price(x.price)}</dd></div>)}</dl>
+                  <p class="bd-meta"><a href={`/market/${r.slug}/`}>{r.name}{r.kind}行情</a> <span>{r.md} 到貨 {volume(r.volume)}</span> <span>全部 {r.count} 項</span></p>
+                </div>
+              ))}
+            </div>
+          ))}
+          <p class="bd-unit">單位：元/公斤，每欄是到貨最多的四樣</p>
+        </section>
       )}
+      <figure class="mk-photo"><Pic k="site/market-hall" name="台北果菜市場" eager sizes="(min-width: 900px) 40vw, 100vw" /></figure>
     </div>
 
-    {hot.length > 0 && (
-      <section class="fs-sec" aria-labelledby="hot-hd">
-        <h2 id="hot-hd">台北一市、二市與熱門市場最近交易日行情</h2>
+    {rest.length > 0 && (
+      <section class="mk-hot">
         <table class="tbl" aria-labelledby="hot-hd">
           <thead>
             <tr>
-              <th scope="col">市場</th>
+              <th scope="col">其他熱門市場</th>
               <th scope="col" class="num hide-sm">交易日</th>
               <th scope="col" class="num hide-sm">到貨</th>
               <th scope="col" class="hide-sm">到貨最多的品項（元/公斤）</th>
             </tr>
           </thead>
           <tbody>
-            {hot.map((r) => (
+            {rest.map((r) => (
               <tr>
                 <th scope="row">
                   <a class="mkt-link" href={`/market/${r.slug}/`}>{r.name}{r.kind}行情</a>
                   <span class="sub">
-                    {r.alias && <><span class="g">{r.alias}</span> · </>}<span class="g only-sm">{r.md} 到貨 {volume(r.volume)} ·</span> <span class="g">全部 {r.count} 項</span>
+                    <span class="g only-sm">{r.md} 到貨 {volume(r.volume)} ·</span> <span class="g">全部 {r.count} 項</span>
                   </span>
                   <span class="sub only-sm">
                     {r.top.map((x, k) => <span class="nb">{x.name} {price(x.price)}{k < r.top.length - 1 ? '、' : <span class="u"> 元/公斤</span>}</span>)}
@@ -107,22 +115,25 @@ const h1 = '果菜市場交易行情查詢';
       </section>
     )}
 
-    <div>
-      <h2>全台批發市場清單與休市日</h2>
-      {/* 定位只在瀏覽器端算距離，座標不會送到任何地方（靜態站也沒有後端可送） */}
-      <div class="list-tools" style="margin-top:0.75rem">
-        <button type="button" id="near-me">📍 依距離排序</button>
-        <span class="count" id="near-msg"></span>
+    <section class="mk-rest">
+      <Pic k="site/market-stall" name="果菜市場" sizes="(min-width: 900px) 50vw, 100vw" />
+      <div>
+        <h2>全台批發市場清單與休市日</h2>
+        {restOne && restTwo && (
+          <p>
+            休市隔天不必提前搶：復市第一天的到貨量比平常多
+            （連休 1 天 {restOne.volumePct > 0 ? '+' : ''}{restOne.volumePct}%、連休 2 天 {restTwo.volumePct > 0 ? '+' : ''}{restTwo.volumePct}%），
+            均價幾乎不動（{restOne.pricePct > 0 ? '+' : ''}{restOne.pricePct}%、{restTwo.pricePct > 0 ? '+' : ''}{restTwo.pricePct}%）。
+            <span class="muted">各市場的休市日點進去看。</span>
+          </p>
+        )}
+        {/* 定位只在瀏覽器端算距離，座標不會送到任何地方（靜態站也沒有後端可送） */}
+        <div class="list-tools">
+          <button type="button" id="near-me">依距離排序</button>
+          <span class="count" id="near-msg"></span>
+        </div>
       </div>
-      {restOne && restTwo && (
-        <p class="ty-note">
-          休市隔天不必提前搶：復市第一天的到貨量比平常多
-          （連休 1 天 {restOne.volumePct > 0 ? '+' : ''}{restOne.volumePct}%、連休 2 天 {restTwo.volumePct > 0 ? '+' : ''}{restTwo.volumePct}%），
-          均價幾乎不動（{restOne.pricePct > 0 ? '+' : ''}{restOne.pricePct}%、{restTwo.pricePct > 0 ? '+' : ''}{restTwo.pricePct}%）。
-          <span class="muted">各市場的休市日點進去看。</span>
-        </p>
-      )}
-    </div>
+    </section>
 
     <div class="tabs">
       {groups.map((g, i) => <input type="radio" name="mktlist" id={`ml-${g.tc}`} checked={i === 0} />)}
@@ -165,8 +176,10 @@ const h1 = '果菜市場交易行情查詢';
                         {/* 每一段（.g）不在中間斷行，只在「·」前面換行 */}
                         <span class="g">行情站寫「{m.name ?? m.code}」</span> <span class="g">· 代號 {m.code}</span>{!m.indexable && <> <span class="g">· 資料不足</span></>}
                         {rest && <> <span class="g only-sm">· 下次休市 {restDate(rest)}</span></>}
-                        {m.mix && <> <span class="g only-md">· {m.mix.crops} 個品項</span> <span class="g only-md">· {MIX_TEXT[m.mix.kind]}（前五大 {m.mix.top5Pct}%）</span></>}
-                        {' '}<span class="g only-sm">· 近 90 天交易 {m.days90} 天</span><span class="dist" hidden></span>
+                        {m.mix && <> <span class="g only-md">· {m.mix.crops} 個品項</span></>}
+                        {' '}<span class="g only-sm">· 近 90 天交易 {m.days90} 天</span>
+                        {m.mix && <> <span class="g only-md">· {MIX_TEXT[m.mix.kind]}（前五大 {m.mix.top5Pct}%）</span></>}
+                        <span class="dist" hidden></span>
                       </span>
                     </th>
                     <td class="num hide-sm">{rest ? restDate(rest) : "—"}</td>
@@ -186,9 +199,10 @@ const h1 = '果菜市場交易行情查詢';
       </div>
     </div>
 
-    <div class="screen-ft">
-      農糧署批發行情，更新至民國 {roc(idx.lastDate)} · <a href="/about/">資料說明</a><FeedbackLink />
-    </div>
+    <footer class="ft2">
+      <p>農糧署批發行情，更新至民國 {roc(idx.lastDate)} · <a href="/about/">資料說明</a><FeedbackLink /></p>
+      <PhotoCredits keys={['site/market-hall', 'site/market-stall']} />
+    </footer>
   </div>
 
   <script is:inline>

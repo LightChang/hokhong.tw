@@ -1,0 +1,687 @@
+{
+ "_note": [
+  "品項照片對照表，讀取點 src/lib/photos.mjs。鍵：n04-／n05- 是品項頁 slug；meat/<零售欄名或 slug>；site/ 是版面場景照。",
+  "照片一定要是那個品項，而且長得像台灣市場上賣的（茄子要細長、蓮霧要鐘形、青蔥要長白）；找不到就不要登錄，畫面會改用字卡。",
+  "授權與作者逐張看過 Flickr 原頁（2026-12-24）；CC BY／BY-SA 的出處由頁尾「照片出處」輸出，不要拿掉。",
+  "還缺哪些：node scripts/photo-missing.mjs"
+ ],
+ "items": {
+  "n04-00208075003": {
+   "file": "tomato",
+   "w": 716,
+   "h": 478,
+   "alt": "番茄",
+   "author": "csouza_79",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/10290911@N06/5141326527/"
+  },
+  "n04-00502030005": {
+   "file": "corn",
+   "w": 792,
+   "h": 478,
+   "alt": "玉米",
+   "author": "Tom Shockey",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/shock399/35591582680/"
+  },
+  "n04-00210007013": {
+   "file": "enoki",
+   "w": 640,
+   "h": 480,
+   "alt": "金針菇",
+   "author": "Wendell Smith",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/wendellsmith/10843680863/"
+  },
+  "n04-00208075002": {
+   "file": "chili",
+   "w": 657,
+   "h": 478,
+   "alt": "辣椒",
+   "author": "Tony Hisgett",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/hisgett/5836682235/"
+  },
+  "n04-00503092001": {
+   "file": "sweetpotato",
+   "w": 640,
+   "h": 480,
+   "alt": "地瓜",
+   "author": "Michaela Weingartova",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/131820449@N05/16560833633/"
+  },
+  "n04-00202029003": {
+   "file": "scallion",
+   "w": 661,
+   "h": 478,
+   "alt": "青蔥",
+   "author": "姜 明雄",
+   "license": "CC0 1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://www.flickr.com/photos/panda670928/51363961550/",
+   "pos": "50% 80%"
+  },
+  "n04-00208075001": {
+   "file": "bellpepper",
+   "w": 640,
+   "h": 683,
+   "alt": "甜椒",
+   "author": "trailerfullofpix",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "source": "https://www.flickr.com/photos/trailerfullofpix/7887500920/"
+  },
+  "n04-00202029006": {
+   "file": "onion",
+   "w": 640,
+   "h": 590,
+   "alt": "洋蔥",
+   "author": "Simon Huntley",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/127921325@N03/15267942806/"
+  },
+  "n04-00206044004": {
+   "file": "edamame",
+   "w": 640,
+   "h": 480,
+   "alt": "毛豆",
+   "author": "Kiyonobu Ito",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/kynbit/488501407/"
+  },
+  "n04-00210090019": {
+   "file": "kingoyster",
+   "w": 796,
+   "h": 478,
+   "alt": "杏鮑菇",
+   "author": "penny liao",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "source": "https://www.flickr.com/photos/pzpz927/3451970852/"
+  },
+  "n04-00204002001": {
+   "file": "daikon",
+   "w": 640,
+   "h": 844,
+   "alt": "蘿蔔",
+   "author": "John Loo",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/johnloo/40307839793/",
+   "pos": "50% 70%"
+  },
+  "n04-00205002001": {
+   "file": "cauliflower",
+   "w": 640,
+   "h": 521,
+   "alt": "白花椰",
+   "author": "liz west",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/calliope/8130880534/"
+  },
+  "n04-00208075005": {
+   "file": "eggplant",
+   "w": 716,
+   "h": 478,
+   "alt": "茄子",
+   "author": "naosuke ii",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/ogwrnsk/3983659711/"
+  },
+  "n04-00204044006": {
+   "file": "jicama",
+   "w": 660,
+   "h": 478,
+   "alt": "豆薯",
+   "author": "GT#3 - OFF permanently",
+   "license": "公眾領域標章 1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "source": "https://www.flickr.com/photos/j0035003/51295471377/"
+  },
+  "n04-00204170009": {
+   "file": "carrot",
+   "w": 716,
+   "h": 478,
+   "alt": "胡蘿蔔",
+   "author": "csouza_79",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/10290911@N06/5141928764/"
+  },
+  "n04-00203166008": {
+   "file": "ginger",
+   "w": 640,
+   "h": 480,
+   "alt": "薑",
+   "author": "Mike Mozart",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/jeepersmedia/49400316336/"
+  },
+  "n04-00203075018": {
+   "file": "potato",
+   "w": 640,
+   "h": 603,
+   "alt": "馬鈴薯",
+   "author": "hoony chang",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/143083263@N06/32296094944/"
+  },
+  "n04-00201002001": {
+   "file": "cabbage",
+   "w": 640,
+   "h": 480,
+   "alt": "高麗菜",
+   "author": "Mike Licht",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/notionscapital/14087053996/"
+  },
+  "n04-00210007014": {
+   "file": "shiitake",
+   "w": 640,
+   "h": 765,
+   "alt": "香菇",
+   "author": "Vegan Feast Catering",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/veganfeast/3889034292/"
+  },
+  "n04-00208155009": {
+   "file": "okra",
+   "w": 640,
+   "h": 752,
+   "alt": "黃秋葵",
+   "author": "NatalieMaynor",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/nataliemaynor/7163983339/"
+  },
+  "n04-00201002006": {
+   "file": "bokchoy",
+   "w": 640,
+   "h": 771,
+   "alt": "青江菜",
+   "author": "李 季霖",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "source": "https://www.flickr.com/photos/wishmebehappy/12875045295/"
+  },
+  "n04-00207132002": {
+   "file": "pumpkin",
+   "w": 849,
+   "h": 478,
+   "alt": "南瓜",
+   "author": "Viry Magallanez",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/153198788@N08/32729503613/"
+  },
+  "n04-00501044005": {
+   "file": "peanut",
+   "w": 672,
+   "h": 478,
+   "alt": "花生",
+   "author": "Dean Hochman",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/deanhochman/11725696795/"
+  },
+  "n04-00206044001": {
+   "file": "bean",
+   "w": 720,
+   "h": 478,
+   "alt": "菜豆",
+   "author": "Tony Bailey",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/tony-bailey/6088616063/"
+  },
+  "n04-00201002004": {
+   "file": "napa",
+   "w": 716,
+   "h": 478,
+   "alt": "大白菜",
+   "author": "Stacy Spensley",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/notahipster/4504131852/"
+  },
+  "n05-00207132009": {
+   "file": "melon",
+   "w": 716,
+   "h": 478,
+   "alt": "甜瓜",
+   "author": "eddie welker",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "source": "https://www.flickr.com/photos/ed_welker/3395932754/"
+  },
+  "n05-00208167011": {
+   "file": "strawberry",
+   "w": 713,
+   "h": 478,
+   "alt": "草莓",
+   "author": "SAM Cheong",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "source": "https://www.flickr.com/photos/41234325@N06/4954163926/"
+  },
+  "n05-00302110001": {
+   "file": "papaya",
+   "w": 640,
+   "h": 558,
+   "alt": "木瓜",
+   "author": "Chic Bee",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/80454089@N00/33812163615/"
+  },
+  "n05-00302079005": {
+   "file": "guava",
+   "w": 640,
+   "h": 585,
+   "alt": "番石榴",
+   "author": "Chung Shao Tung",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "source": "https://www.flickr.com/photos/bc0210/3307165394/"
+  },
+  "n05-00302112014": {
+   "file": "sugarapple",
+   "w": 614,
+   "h": 353,
+   "alt": "釋迦",
+   "author": "Luigi Guarino",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/luigi_and_linda/4472636093/"
+  },
+  "n05-00302038010": {
+   "file": "passionfruit",
+   "w": 640,
+   "h": 640,
+   "alt": "百香果",
+   "author": "midnightbreakfastcafe",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/midnightbreakfastcafe/51303093620/"
+  },
+  "n05-00302123009": {
+   "file": "starfruit",
+   "w": 692,
+   "h": 478,
+   "alt": "楊桃",
+   "author": "MAURO CATEB",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "source": "https://www.flickr.com/photos/mauroescritor/12503493544/"
+  },
+  "n05-00302064016": {
+   "file": "persimmon",
+   "w": 751,
+   "h": 478,
+   "alt": "柿子",
+   "author": "Mike Licht",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/notionscapital/30932919446/"
+  },
+  "n05-00301053004": {
+   "file": "orange",
+   "w": 640,
+   "h": 480,
+   "alt": "柳丁",
+   "author": "lovesx-70",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/yu_chuan/2191471521/"
+  },
+  "n05-00302131008": {
+   "file": "grape",
+   "w": 640,
+   "h": 486,
+   "alt": "葡萄",
+   "author": "John Constantine",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://www.flickr.com/photos/185614318@N05/55688439271/"
+  },
+  "n05-00302052002": {
+   "file": "banana",
+   "w": 640,
+   "h": 480,
+   "alt": "香蕉",
+   "author": "oatsy40",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/oatsy40/8462993806/"
+  },
+  "n05-00208075004": {
+   "file": "cherrytomato",
+   "w": 640,
+   "h": 480,
+   "alt": "小番茄",
+   "author": "Jonathan Cutrer",
+   "license": "CC0 1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://www.flickr.com/photos/joncutrer/48680268027/"
+  },
+  "n05-00305107007": {
+   "file": "chestnut",
+   "w": 326,
+   "h": 532,
+   "alt": "栗子",
+   "author": "atsix",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "source": "https://www.flickr.com/photos/62435198@N08/11216437994/"
+  },
+  "n05-00304145011": {
+   "file": "avocado",
+   "w": 716,
+   "h": 478,
+   "alt": "酪梨",
+   "author": "Pattaya Patrol",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "source": "https://www.flickr.com/photos/pattayapatrol/55413492698/"
+  },
+  "n05-00703000019": {
+   "file": "dried-persimmon",
+   "w": 322,
+   "h": 952,
+   "alt": "柿製品（曬柿餅）",
+   "author": "sinnkunn hsieh",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "source": "https://www.flickr.com/photos/134151202@N02/49022788061/"
+  },
+  "n05-00302079006": {
+   "file": "waxapple",
+   "w": 640,
+   "h": 480,
+   "alt": "蓮霧",
+   "author": "Yun Huang Yong",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/goosmurf/2852239197/"
+  },
+  "n05-00207132007": {
+   "file": "watermelon",
+   "w": 713,
+   "h": 478,
+   "alt": "西瓜",
+   "author": "Harsha K R",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "source": "https://www.flickr.com/photos/mynameisharsha/5427691534/"
+  },
+  "n05-00301053006": {
+   "file": "kumquat",
+   "w": 640,
+   "h": 555,
+   "alt": "金桔",
+   "author": "nevena kukoljac",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/misskukoljac/5618963321/"
+  },
+  "n05-00302122013": {
+   "file": "blueberry",
+   "w": 850,
+   "h": 478,
+   "alt": "藍莓",
+   "author": "Gloria Cabada-Leman",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/67238971@N04/6299792743/"
+  },
+  "n05-00303167001": {
+   "file": "apple",
+   "w": 640,
+   "h": 480,
+   "alt": "蘋果",
+   "author": "Gordon Joly",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "source": "https://www.flickr.com/photos/loopzilla/109700798/"
+  },
+  "n05-00302022011": {
+   "file": "dragonfruit",
+   "w": 776,
+   "h": 478,
+   "alt": "火龍果",
+   "author": "jimmy chuang",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "source": "https://www.flickr.com/photos/ccm224/1355957950/"
+  },
+  "n05-00302143004": {
+   "file": "pineapple",
+   "w": 640,
+   "h": 533,
+   "alt": "鳳梨",
+   "author": "李 季霖",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "source": "https://www.flickr.com/photos/wishmebehappy/12875147933/"
+  },
+  "n05-00301053002": {
+   "file": "grapefruit",
+   "w": 741,
+   "h": 478,
+   "alt": "葡萄柚",
+   "author": "Peter Massas",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "source": "https://www.flickr.com/photos/23505652@N03/6419052477/"
+  },
+  "n05-00301053003": {
+   "file": "ponkan",
+   "w": 839,
+   "h": 478,
+   "alt": "椪柑",
+   "author": "Chung Shao Tung",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "source": "https://www.flickr.com/photos/bc0210/3297495676/"
+  },
+  "n05-00302176012": {
+   "file": "kiwi",
+   "w": 716,
+   "h": 478,
+   "alt": "奇異果",
+   "author": "Rob",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/rob-qld/1468062360/"
+  },
+  "n05-00305106001": {
+   "file": "coconut",
+   "w": 640,
+   "h": 480,
+   "alt": "椰子",
+   "author": "Rusty Clark ~ 100K Photos",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/rusty_clark/28201744242/"
+  },
+  "meat/五花肉": {
+   "file": "pork-belly",
+   "w": 717,
+   "h": 478,
+   "alt": "豬五花",
+   "author": "Rainer Zenz",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Schweinebauch-2.jpg"
+  },
+  "meat/雞蛋": {
+   "file": "egg",
+   "w": 640,
+   "h": 594,
+   "alt": "雞蛋",
+   "author": "Joanna Bourne author",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/66992990@N00/4818750263/"
+  },
+  "meat/鴨蛋": {
+   "file": "duckegg",
+   "w": 640,
+   "h": 480,
+   "alt": "鴨蛋",
+   "author": "Eugene Kim",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/eekim/3667072712/"
+  },
+  "site/market": {
+   "file": "market",
+   "w": 1000,
+   "h": 680,
+   "alt": "台北果菜市場的蔬菜攤，2007 年攝",
+   "author": "Michael Rehfeldt",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/ipjmike/1426480330/",
+   "sw": 640
+  },
+  "site/market-hall": {
+   "file": "market-hall",
+   "w": 1000,
+   "h": 666,
+   "alt": "台北果菜市場，2007 年攝",
+   "author": "Michael Rehfeldt",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/ipjmike/1425584609/",
+   "sw": 640
+  },
+  "site/market-stall": {
+   "file": "market-stall",
+   "w": 1000,
+   "h": 666,
+   "alt": "台北果菜市場的水果攤，2007 年攝",
+   "author": "Michael Rehfeldt",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/ipjmike/1425603711/",
+   "sw": 640
+  },
+  "site/keep": {
+   "file": "keep",
+   "w": 1000,
+   "h": 601,
+   "alt": "台灣的蔬果攤",
+   "author": "Michael Rehfeldt",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/ipjmike/15483384009/",
+   "sw": 640
+  },
+  "n05-00303167002": {
+   "file": "pear",
+   "w": 666,
+   "h": 478,
+   "alt": "梨",
+   "author": "Apple and Pear Australia Ltd",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/applesnpearsau/29974301373/"
+  },
+  "n04-00207132004": {
+   "file": "loofah",
+   "w": 640,
+   "h": 810,
+   "alt": "絲瓜",
+   "author": "Stewart vs Stewart",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "source": "https://www.flickr.com/photos/stewartcc/3262618507/",
+   "pos": "50% 40%"
+  },
+  "n05-00302038011": {
+   "file": "dragonfruit",
+   "w": 776,
+   "h": 478,
+   "alt": "火龍果",
+   "author": "jimmy chuang",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "source": "https://www.flickr.com/photos/ccm224/1355957950/"
+  },
+  "n05-00304133013": {
+   "file": "indian-jujube",
+   "w": 849,
+   "h": 478,
+   "alt": "印度棗",
+   "author": "Sridhar Rao",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ziziphus_mauritiana_jujube_fruit.jpg"
+  },
+  "n04-00201170030": {
+   "file": "celery",
+   "w": 640,
+   "h": 518,
+   "alt": "芹菜",
+   "author": "WingkLEE",
+   "license": "Public domain",
+   "licenseUrl": "",
+   "source": "https://commons.wikimedia.org/wiki/File:Chinese_celery.jpg"
+  },
+  "n04-00203030004": {
+   "file": "baby-corn",
+   "w": 640,
+   "h": 480,
+   "alt": "玉米筍",
+   "author": "Fumikas Sagisavas",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Baby_corn_(1).jpg"
+  },
+  "meat/里肌肉": {
+   "file": "pork-loin",
+   "w": 718,
+   "h": 478,
+   "alt": "豬里肌",
+   "author": "Stuart Webster",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/stuartwebster/5829527553/"
+  },
+  "meat/土雞": {
+   "file": "chicken",
+   "w": 640,
+   "h": 480,
+   "alt": "土雞",
+   "author": "Sakurai Midori",
+   "license": "CC BY 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ayam_kampung_free_range_chicken_meat_Indonesia.JPG"
+  },
+  "meat/goose": {
+   "file": "goose",
+   "w": 640,
+   "h": 480,
+   "alt": "鵝肉",
+   "author": "bryan... from Taipei, Taiwan",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:%E6%8B%9B%E7%89%8C%E7%85%99%E7%87%BB%E9%B5%9D%E8%82%89,_%E9%B5%9D%E8%82%89%E5%B7%9D,_%E5%8F%B0%E5%8C%97_(24827323299).jpg"
+  }
+ }
+}

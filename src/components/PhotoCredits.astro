@@ -1,0 +1,13 @@
+---
+// 照片出處：只列這一頁實際用到的（keys），CC 授權要求標示作者與授權。
+import { photoOf } from '../lib/photos.mjs';
+const { keys } = Astro.props;
+const list = [...new Map(keys.map((k) => [k, photoOf(k)]).filter(([, p]) => p).map(([, p]) => [p.file, p])).values()];
+---
+{list.length > 0 && (
+  <details class="credits">
+    <summary>照片出處（{list.length} 張）</summary>
+    <ul>{list.map((p) => <li>{p.alt}：<a href={p.source} rel="nofollow noopener" target="_blank">{p.author}</a>，{p.licenseUrl ? <a href={p.licenseUrl} rel="nofollow noopener" target="_blank">{p.license}</a> : p.license}</li>)}</ul>
+    <p>照片都裁切並縮小過。</p>
+  </details>
+)}

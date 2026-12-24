@@ -1,0 +1,15 @@
+---
+// 改版頁首：品牌＋導覽。手機收成一顆「選單」（details，不靠 JavaScript），寬螢幕攤開成一列。
+// 連結來源跟 SiteNav 是同一份，兩邊不會不同步。
+import SiteNav from './SiteNav.astro';
+---
+<header class="top">
+  <div class="top-in">
+    <a class="top-brand" href="/">好康<span>hó-khang</span></a>
+    <details class="top-menu">
+      <summary>選單</summary>
+      <SiteNav />
+    </details>
+    <div class="top-wide"><SiteNav /></div>
+  </div>
+</header>
