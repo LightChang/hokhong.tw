@@ -185,6 +185,11 @@ jobs:
       - name: 轉換並建置站台
         run: node transform/run.mjs
 
+      # 中文大標字型每次建置現切（scripts/font-subset.mjs）。打開實際字型檔核對，有標題會混兩種字型就不部署；
+      # 切字失敗時整站退回系統字型，這一步會過，不擋每日更新
+      - name: 檢查標題字型沒有缺字
+        run: node scripts/check-fonts.mjs
+
       # sitemap lastmod 必須是逐頁資料最後變動的交易日（規則在 src/lib/lastmod.mjs）。
       # 逐筆重算比對、不得晚於全站最後交易日、不得全站同值——不過就停在這裡，不部署。
       - name: 檢查 sitemap lastmod

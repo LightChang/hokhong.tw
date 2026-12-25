@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { fileURLToPath } from 'node:url';
+import fontSubset from './scripts/font-subset.mjs';
+import fontsConfig from './scripts/fonts.config.mjs';
 import { pageLastmods, lastmodFor } from './src/lib/lastmod.mjs';
 
 // 收錄與否由轉換層每天重算，結果在 data/page/page-state.ndjson（indexable 0/1）。
@@ -43,5 +45,6 @@ export default defineConfig({
         return d ? { ...item, lastmod: `${d}T00:00:00.000Z` } : item;
       },
     }),
+    fontSubset(fontsConfig),
   ],
 });

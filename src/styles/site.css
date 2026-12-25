@@ -8,14 +8,19 @@
 
 @import './tokens.css';
 
+/* 數字與英文大標：Archivo（OFL，授權全文 public/fonts/archivo-OFL.txt），一個可變字型檔出三種粗細 */
+@font-face { font-family: "Archivo"; src: url("/fonts/archivo-latin.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("/fonts/archivo-latin.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("/fonts/archivo-latin.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 
 :root {
-  --font-body: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-               "Helvetica Neue", "PingFang TC", Arial, sans-serif;
-  --font-display: "Archivo", "Noto Sans TC", -apple-system, BlinkMacSystemFont,
-                  "Helvetica Neue", Arial, sans-serif;
+  --font-system: "Noto Sans TC", "Noto Sans CJK TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+  /* "Hokhong Heavy" 只有 800 以上的粗體（建置時切字，見 scripts/font-subset.mjs），其他粗細自動落到系統字 */
+  --font-body: "Hokhong Heavy", var(--font-system);
+  --font-display: "Archivo", "Hokhong Heavy", var(--font-system);
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
   --space-1: 0.25rem;  --space-2: 0.5rem;  --space-3: 0.75rem;
