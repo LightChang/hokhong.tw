@@ -315,3 +315,11 @@
 {"date":"2026-12-24","path":"/crop/n04-00203013010/241","change":"out","days90":56,"volume90":2872,"by":null}
 {"date":"2026-12-24","path":"/crop/n05-00302175031","change":"out","days90":10,"volume90":1684,"by":null}
 {"date":"2026-12-25","path":"/crop/n05-00304108002/830","change":"out","days90":14,"volume90":6940,"by":null}
+{"date":"2026-12-26","path":"/crop/n04-00201098036/950","change":"in","days90":59,"volume90":3051,"by":"demand"}
+{"date":"2026-12-26","path":"/crop/n04-00203002011/950","change":"in","days90":30,"volume90":12659,"by":"volume"}
+{"date":"2026-12-26","path":"/crop/n04-00203118016/800","change":"in","days90":30,"volume90":18461,"by":"volume"}
+{"date":"2026-12-26","path":"/crop/n04-00205002002/950","change":"in","days90":39,"volume90":3111,"by":"demand"}
+{"date":"2026-12-26","path":"/crop/n04-00207132005/512","change":"in","days90":30,"volume90":16386,"by":"volume"}
+{"date":"2026-12-26","path":"/crop/n05-00304133013/104","change":"in","days90":30,"volume90":26560,"by":"volume"}
+{"date":"2026-12-26","path":"/crop/n05-00304133013/109","change":"in","days90":30,"volume90":54777,"by":"volume"}
+{"date":"2026-12-26","path":"/crop/n05-00304167008/420","change":"in","days90":44,"volume90":3127,"by":"demand"}
