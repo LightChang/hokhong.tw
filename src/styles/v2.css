@@ -180,13 +180,13 @@
   .home2 .wall li:nth-child(-n+3) a { grid-template-rows: minmax(0, 1fr) auto; }
   .home2 .wall li:nth-child(-n+3) .pic { aspect-ratio: auto; min-height: 0; }
 }
-/* 手機一大兩小；更矮的只放主打菜 */
+/* 手機一大兩小；更矮的改成三樣橫排（見下） */
 @media (min-height: 620px) {
   .home2 { --row-2: clamp(12.25rem, 30vh, 16rem); --rows: calc(var(--wall-h) - var(--row-2)) var(--row-2); }
   .home2:has(> .ty-line) { --rows: var(--wall-h); }
 }
 /* 手機有颱風提示列：提示列收緊（字 18px、320 寬三行、一般兩行，高度＝--ty），第二排的價牌加寬少折一行，
-   一大兩小照樣放得進第一個畫面；螢幕高不到 640px 才只放主打菜。提示列的行距、字級改了，--ty 要跟著改 */
+   一大兩小照樣放得進第一個畫面；螢幕高不到 640px 才改成三樣橫排。提示列的行距、字級改了，--ty 要跟著改 */
 @media (min-height: 500px) and (max-width: 699.98px) {
   .home2 > .ty-line { box-sizing: border-box; min-height: var(--ty); padding-block: 0.25rem; align-content: center; font-size: var(--text-xs); line-height: 1.35; }
 }
@@ -197,6 +197,26 @@
   .home2:has(> .ty-line) .wall li:nth-child(n+2):not(:nth-child(even):last-child) .tag { width: 100%; padding: 0.3rem 0.4rem 0.4rem; }
 }
 @media (min-width: 360px) and (min-height: 500px) { .home2:has(> .ty-line) { --ty: 3.6rem; } }
+/* 矮手機：前三樣改成橫排（照片在左、價牌在右），三樣的價格都在第一個畫面（站主 2026-12-27）。
+   第 4、5 樣補成一排兩格，第 6 樣照原本最後一格的整排寬 */
+@media (max-width: 699.98px) and (min-height: 500px) and (max-height: 619.98px) {
+  .home2 { --rows: max(4.9rem, calc((var(--wall-h) - 4px) * 0.38)) repeat(2, max(3.9rem, calc((var(--wall-h) - 4px) * 0.31))); }
+  .home2 .wall { row-gap: 2px; }
+  .home2 .wall li:nth-child(-n+3) { grid-column: 1 / -1; background: var(--card); }
+  .home2 .wall li:nth-child(-n+3) a { grid-template-columns: 29% minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .home2 .wall li:nth-child(-n+3) .tag { width: auto; min-width: 0; margin: 0; padding: 0.2rem 0.6rem; display: flex; flex-wrap: wrap; align-content: center; align-items: baseline; justify-self: stretch; column-gap: 0.6rem; }
+  .home2 .wall li:nth-child(-n+3) .tag-nm { font-size: var(--text-sm); }
+  .home2 .wall li:nth-child(-n+3) .px b { font-size: var(--text-xl); }
+}
+@media (max-width: 699.98px) and (min-height: 620px) and (max-height: 639.98px) {
+  .home2:has(> .ty-line) { --rows: max(4.9rem, calc((var(--wall-h) - 4px) * 0.38)) repeat(2, max(3.9rem, calc((var(--wall-h) - 4px) * 0.31))); }
+  .home2:has(> .ty-line) .wall { row-gap: 2px; }
+  .home2:has(> .ty-line) .wall li:nth-child(-n+3) { grid-column: 1 / -1; background: var(--card); }
+  .home2:has(> .ty-line) .wall li:nth-child(-n+3) a { grid-template-columns: 29% minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .home2:has(> .ty-line) .wall li:nth-child(-n+3) .tag { width: auto; min-width: 0; margin: 0; padding: 0.2rem 0.6rem; display: flex; flex-wrap: wrap; align-content: center; align-items: baseline; justify-self: stretch; column-gap: 0.6rem; }
+  .home2:has(> .ty-line) .wall li:nth-child(-n+3) .tag-nm { font-size: var(--text-sm); }
+  .home2:has(> .ty-line) .wall li:nth-child(-n+3) .px b { font-size: var(--text-xl); }
+}
 @media (min-width: 700px) and (min-height: 500px) {
   .home2:has(> .ty-line) { --ty: 3.1rem; }
   .home2 .wall { grid-template-rows: none; grid-auto-rows: max(12rem, calc((var(--wall-h) - 3px) / 2)); }
