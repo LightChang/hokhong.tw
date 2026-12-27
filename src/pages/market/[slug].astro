@@ -209,6 +209,15 @@ const flowerAnswer = tc === 'N06' && leadItems.length
     + (cheap.length ? `${xunShort}比常年同旬便宜最多的是${cheap[0].name}（${changeWord(cheap[0].changePct)}）` : '')
     + (cheap.length && pricey.length ? `，貴最多的是${pricey[0].name}（${changeWord(pricey[0].changePct)}）。` : cheap.length ? '。' : '')
   : '';
+// 三重（241）：搜「三重果菜市場行情」的人不分蔬菜水果，兩頁頁首都同時答兩邊（用戶 2026-12-27 同意）。
+// 另一類的數字讀那一頁自己的 latestDay，各標自己的交易日；量大的前五項，順序跟該頁主力品項表相同。
+const BOTH_KINDS = new Set(['241']);
+const pairDoc = pair && BOTH_KINDS.has(doc.code) ? await market(pairSlug) : null;
+const kindLine = (d) => {
+  const items = (d?.latestDay?.items ?? []).filter((x) => x.price > 0).slice(0, 5);
+  return items.length ? { word: tcLabel(d.tc_type), date: shortDate(d.latestDay.date, d.lastDate), text: items.map((x) => `${x.name} ${price(x.price)} 元`).join('、') } : null;
+};
+const both = pairDoc ? [kindLine(doc), kindLine(pairDoc)] : [];
 const ffMkt = tc === 'N06' ? Object.values((await festivalFlower())?.byFestival ?? {}).filter((x) => x.page && x.flowers.length) : [];
 // 同一份資料交給 <Base crumbs>（BreadcrumbList）與畫面上的 <Breadcrumbs>
 const crumbs = [{ name: '市場', path: '/market/' }, { name: gm.fullName ?? name, path: `/market/${slug}/` }];
@@ -247,6 +256,9 @@ const credits = pics.map((x) => x.k);
       <Breadcrumbs crumbs={crumbs} />
       <h1>{heading}<a class="nav-btn" target="_blank" rel="noopener"
         href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(navDest)}`}>📍 導航</a></h1>
+      {both.length === 2 && both.every(Boolean) && both.map((b, i) => (
+        <p class="answer"><b>{b.word} {b.date}</b>（{tu.per}）：{b.text}。{i === 1 && <a href={pair.href}>看{pair.text} →</a>}</p>
+      ))}
       <p class="sub">
         {nm.full} · {kindLabel} · 行情站寫「{rawName}」· 代號 {doc.code}
         {doc.changeCount > 0 && <> · {doc.xun} 有 {doc.changeCount} 個品項可跟常年比較</>}
@@ -260,7 +272,7 @@ const credits = pics.map((x) => x.k);
           {restUpcoming.length > 0 && <> · <label class="lnk" for="mt-rest">接下來哪幾天休市</label></>}
         </p>
       )}
-      {pair && <p class="sub"><a class="nav-btn" href={pair.href}>{isPrimary ? `${tcLabel(pairTc)}行情看這裡：${pair.text}` : `看${pair.text}`} →</a></p>}
+      {pair && !(both.length === 2 && both.every(Boolean)) && <p class="sub"><a class="nav-btn" href={pair.href}>{isPrimary ? `${tcLabel(pairTc)}行情看這裡：${pair.text}` : `看${pair.text}`} →</a></p>}
       <p class="sr-only">{answer}</p>
 
       </div>
