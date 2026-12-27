@@ -170,7 +170,7 @@
 @supports (height: 100svh) { .home2 { --screen: 100svh; } }
 @media (min-height: 500px) {
   .home2 { --fold-top: 15.55rem; --ty: 0rem; --wall-h: calc(var(--screen) - var(--fold-top) - var(--ty)); --rows: max(11rem, var(--wall-h)); }
-  .home2:has(> .ty-line) { --ty: 6.9rem; }
+  .home2:has(> .ty-line) { --ty: 5.1rem; }
   .home2 .top-in { padding-block: 0.25rem; }
   .home2 .lead { padding-block: 0.1rem 0.35rem; gap: 0.1rem; }
   .home2 .wk-cheap .wk-hd { padding-block: 0.2rem; }
@@ -180,13 +180,23 @@
   .home2 .wall li:nth-child(-n+3) a { grid-template-rows: minmax(0, 1fr) auto; }
   .home2 .wall li:nth-child(-n+3) .pic { aspect-ratio: auto; min-height: 0; }
 }
-/* 手機一大兩小；更矮的、或有颱風提示列時高度不夠的，只放主打菜 */
+/* 手機一大兩小；更矮的只放主打菜 */
 @media (min-height: 620px) {
   .home2 { --row-2: clamp(12.25rem, 30vh, 16rem); --rows: calc(var(--wall-h) - var(--row-2)) var(--row-2); }
-  .home2:has(> .ty-line) { --row-2: 12.25rem; --rows: var(--wall-h); }
+  .home2:has(> .ty-line) { --rows: var(--wall-h); }
 }
-@media (min-height: 740px) { .home2:has(> .ty-line) { --rows: calc(var(--wall-h) - var(--row-2)) var(--row-2); } }
-@media (min-width: 375px) and (min-height: 500px) { .home2:has(> .ty-line) { --ty: 5rem; } }
+/* 手機有颱風提示列：提示列收緊（字 18px、320 寬三行、一般兩行，高度＝--ty），第二排的價牌加寬少折一行，
+   一大兩小照樣放得進第一個畫面；螢幕高不到 640px 才只放主打菜。提示列的行距、字級改了，--ty 要跟著改 */
+@media (min-height: 500px) and (max-width: 699.98px) {
+  .home2 > .ty-line { box-sizing: border-box; min-height: var(--ty); padding-block: 0.25rem; align-content: center; font-size: var(--text-xs); line-height: 1.35; }
+}
+@media (min-height: 640px) {
+  .home2:has(> .ty-line) { --row-2: clamp(10.5rem, 27vh, 16rem); --rows: calc(var(--wall-h) - var(--row-2)) var(--row-2); }
+}
+@media (min-height: 640px) and (max-width: 699.98px) {
+  .home2:has(> .ty-line) .wall li:nth-child(n+2):not(:nth-child(even):last-child) .tag { width: 100%; padding: 0.3rem 0.4rem 0.4rem; }
+}
+@media (min-width: 360px) and (min-height: 500px) { .home2:has(> .ty-line) { --ty: 3.6rem; } }
 @media (min-width: 700px) and (min-height: 500px) {
   .home2:has(> .ty-line) { --ty: 3.1rem; }
   .home2 .wall { grid-template-rows: none; grid-auto-rows: max(12rem, calc((var(--wall-h) - 3px) / 2)); }
