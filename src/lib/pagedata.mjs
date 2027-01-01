@@ -1,7 +1,7 @@
 // 讀 transform/emit-page.mjs 產出的 per-page JSON。
 // build 期間只做讀檔，不查 DuckDB（理由見 transform/STORAGE.md §1）。
 import { dayVolumes, solidFloor, throughSolidDay } from './solid-day.mjs';
-import { retailWhen } from './retail-when.mjs';
+import { retailWhen, retailNameOf } from './retail-when.mjs';
 import { readFile, readdir } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -26,6 +26,8 @@ export const siteIndex = () => readJson('index.json');
 // /about/ 與品項頁 FAQ 要交代的涵蓋範圍與覆蓋率：全部由 emit-page 算好，頁面不寫死數字
 let _about;
 export const about = () => (_about ??= readJson('about.json'));
+// 台中零售的名稱（來源停更時帶最後訪價日）：整個來源同一天，首頁與各表共用
+export const retailName = retailNameOf(JSON.parse(readFileSync(join(PAGE, 'about.json'), 'utf-8')).retail?.lastVisit);
 export const cheapNow = () => readJson('cheap-now.json');
 export const home = () => readJson('home.json');
 // 買菜清單：整包內嵌到首頁，讓瀏覽器端自己查使用者清單上每一項現在貴不貴

@@ -10,6 +10,11 @@ export const retailStaleDate = (r, now = new Date()) => {
   const age = (Date.parse(today) - Date.parse(`${m[1]}-${m[2]}-${m[3]}`)) / 86400_000;
   return age > RETAIL_FRESH_DAYS ? `${Number(m[2])}/${Number(m[3])}` : null;
 };
+/** 表格欄名、首頁小字用：「台中零售」；來源停更超過 7 天寫「台中零售 12/30」 */
+export const retailNameOf = (lastVisit, now) => {
+  const d = retailStaleDate({ lastVisit }, now);
+  return d ? `台中零售 ${d}` : '台中零售';
+};
 /** 句子裡用：「這週」「最近」「最近一次（12/8）」 */
 export const retailWhen = (r, now) => {
   const d = retailStaleDate(r, now);

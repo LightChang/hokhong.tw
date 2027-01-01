@@ -9,7 +9,7 @@ import HomeWeek from '../components/HomeWeek.astro';
 import UnitSwitch from '../components/UnitSwitch.astro';
 import { toKg, pxHtml } from '../lib/unit.mjs';
 import { REGIONS, RETAIL_REGION, REGION_STORE, regionLabel } from '../lib/region.mjs';
-import { home, typhoon, festival, festivalMenu, siteIndex, listSource, popularCrops, latestTradedCrops, meatIndex, seasonData, roc, xunText, changeWord } from '../lib/pagedata.mjs';
+import { retailName, home, typhoon, festival, festivalMenu, siteIndex, listSource, popularCrops, latestTradedCrops, meatIndex, seasonData, roc, xunText, changeWord } from '../lib/pagedata.mjs';
 import { hotMarkets } from '../lib/hot-markets.mjs';
 import { photoOf } from '../lib/photos.mjs';
 import { searchKey, commonAlso, SEARCH_NORM_JS } from '../lib/search.mjs';
@@ -49,7 +49,7 @@ const fesNamed = fesList
 // 退回全國數字的（transform 標 fallback）寫「全國批發價」。北部、南部的資料本來就不掛台中攤價。
 const wsLabel = (c, region) => (c.fallback ? '全國批發價' : region ? `${regionLabel(region)}批發價` : '批發價');
 const priceOf = (c, region) => (c.retail?.week ?? c.retail?.perCatty) != null
-  ? { perKg: toKg(c.retail.week ?? c.retail.perCatty, '元/台斤'), src: '台中零售' }
+  ? { perKg: toKg(c.retail.week ?? c.retail.perCatty, '元/台斤'), src: retailName }
   : c.wholesale != null ? { perKg: c.wholesale, src: wsLabel(c, region) } : { perKg: null, src: '交易量少' };
 const cropRow = (c, extra, region) => {
   const p = priceOf(c, region);
@@ -87,7 +87,7 @@ const meatItems = (await meatIndex().catch(() => null))?.items ?? [];
 const meatRetail = new Map();
 for (const m of meatItems) for (const r of m.retail ?? []) if (!meatRetail.has(r.column)) meatRetail.set(r.column, { m, r });
 const retailRows = [...meatRetail.values()].map(({ m, r }) => ({
-  href: `/meat/${m.slug}/`, name: r.name ?? r.column, changePct: null, pic: [`meat/${r.column}`, `meat/${m.slug}`], src: '台中零售',
+  href: `/meat/${m.slug}/`, name: r.name ?? r.column, changePct: null, pic: [`meat/${r.column}`, `meat/${m.slug}`], src: retailName,
   perKg: toKg(r.week ?? r.perCatty, '元/台斤'), buyKg: r.buy ? toKg(r.buy.cheap, '元/台斤') : null, verdict: r.verdict ?? null,
   pct: r.buy ? ((r.week ?? r.perCatty) - r.buy.usual) / r.buy.usual * 100 : null,
 }));
@@ -334,7 +334,7 @@ const creditKeys = [...onPage, ...regions.flatMap((r) => ['N04', 'N05'].flatMap(
 
   {/* 買菜清單的「找菜」比對別名與異體字（src/lib/search.mjs）：k 是建置時算好的搜尋字串 */}
   <script type="application/json" id="hk-source" set:html={JSON.stringify({
-    ...src,
+    ...src, retailName,
     crops: src.crops.map((c) => ({ ...c, pic: photoOf(c.slug)?.file, k: searchKey(c.slug, c.name, offBySlug.get(c.slug), commonAlso(offBySlug.get(c.slug))) })),
   })} />
   <script is:inline set:html={SEARCH_NORM_JS} />
@@ -342,6 +342,7 @@ const creditKeys = [...onPage, ...regions.flatMap((r) => ['N04', 'N05'].flatMap(
   <script is:inline>
     document.addEventListener('DOMContentLoaded', () => {
       const src = JSON.parse(document.getElementById('hk-source').textContent);
+      const srcData = src;   // 清單迴圈裡的 src 是單一品項的價格來源，同名會蓋掉
       // 下一個節日的鍵與名稱（伺服器端算好，前端只負責挑該節日的往例數字）
       const fesDs = document.querySelector('.home2')?.dataset ?? {};
       const fesKey = fesDs.fesKey || '';
@@ -448,7 +449,7 @@ const creditKeys = [...onPage, ...regions.flatMap((r) => ['N04', 'N05'].flatMap(
               since = `<span class="${d < 0 ? 'down' : 'up'}" data-kg="${d}" data-fmt="diff"></span>`;
             }
           }
-          const sub = [since, src, alt, ...tags].filter(Boolean).join(' · ');
+          const sub = [since, c.retailPerCatty ? srcData.retailName : src, alt, ...tags].filter(Boolean).join(' · ');
           return `<li>
             <a href="/crop/${c.slug}/">
               ${c.pic ? `<span class="pic"><img src="/photos/${c.pic}-s.webp" width="72" height="72" alt="" loading="lazy" /></span>` : `<span class="pic pic-word" data-len="${c.name.length > 3 ? 'l' : 's'}" aria-hidden="true"><b>${c.name}</b></span>`}
