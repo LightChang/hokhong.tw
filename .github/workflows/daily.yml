@@ -239,6 +239,15 @@ jobs:
           INDEXNOW_KEY: ${{ env.INDEXNOW_KEY }}
         run: node scripts/indexnow-submit.mjs --plan indexnow-urls.txt
 
+      # 給看板讀的狀態檔（https://hokhong.tw/health.json）。走到這裡代表抓資料、轉換、各項檢查都過了；
+      # 跟站台一起部署，部署失敗時線上的時間會停住，超過 max_age_hours 看板就示警。工作名稱要和看板設定一字不差。
+      - name: 寫入 health.json
+        run: |
+          set -euo pipefail
+          now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          printf '{"ok":true,"updated":"%s","max_age_hours":36,"jobs":[{"name":"每日菜價更新與上線","ok":true,"last_ok":"%s"}]}\n' "$now" "$now" > dist/health.json
+          node -e "JSON.parse(require('fs').readFileSync('dist/health.json','utf8'))"
+
       - uses: actions/configure-pages@v6
 
       # v4 起 artifact 預設不含 dotfile，dist/.nojekyll 會掉，所以顯式開回來
