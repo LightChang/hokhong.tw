@@ -23,6 +23,7 @@ import { connect, q, one, DATA, RAW, ROOT, num, today as taipeiToday } from './_
 import { seasonMonths } from '../src/lib/season-month.mjs';
 import { INDEX_OUT, decideIndex, loadState, saveState } from './index-hysteresis.mjs';
 import { weekPrice, buyLine, retailNow, retailVerdict, retailPct } from './retail-buy.mjs';
+import { mergeRetail } from './retail-rows.mjs';
 import { REGIONS, RETAIL_REGION, regionOfMarket } from '../src/lib/region.mjs';
 
 const AGG = join(DATA, 'agg');
@@ -186,7 +187,8 @@ async function main() {
   const retailByCrop = new Map();
   let retailMarkets = 0;
   if (retailFiles.length) {
-    const rows = await loadGz(join(RAW, 'taichung-retail', retailFiles.at(-1)));
+    // 合併所有抓取檔、留最近一年：來源 2026-12-31 改版後可能只給近兩個月（retail-rows.mjs）
+    const rows = mergeRetail(await Promise.all(retailFiles.map((f) => loadGz(join(RAW, 'taichung-retail', f)))));
     retailMarkets = new Set(rows.map((r) => r['市場名稱'])).size;
     const days = [...new Set(rows.map((r) => r['訪價日期']))].sort().slice(-30);
     const recent = rows.filter((r) => days.includes(r['訪價日期']));
