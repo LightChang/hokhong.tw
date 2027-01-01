@@ -18,7 +18,7 @@ import Base from '../../layouts/Base.astro';
 import Faq from '../../components/Faq.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import MethodLink from '../../components/MethodLink.astro';
-import { festivalMenu, festivalFlower, price, roc, dirClass, changeWord, compareWord, seasonYoy, shortDate } from '../../lib/pagedata.mjs';
+import { retailName, festivalMenu, festivalFlower, price, roc, dirClass, changeWord, compareWord, seasonYoy, shortDate } from '../../lib/pagedata.mjs';
 
 export async function getStaticPaths() {
   const data = await festivalMenu();
@@ -214,7 +214,7 @@ const credits = pics.map((x) => x.k).flat();
                     <tr>
                       <th scope="col">食材</th>
                       <th scope="col" class="num hide-sm">批發 元/公斤</th>
-                      {hasRetail && <th scope="col" class="num hide-sm hide-md">台中零售 元/斤</th>}
+                      {hasRetail && <th scope="col" class="num hide-sm hide-md">{retailName} 元/斤</th>}
                       {hasSeason && <th scope="col" class="num hide-sm hide-md">產季</th>}
                       <th scope="col" class="num">跟常年同旬比</th>
                       {ly && <th scope="col" class="num">跟去年此時比</th>}
@@ -231,7 +231,7 @@ const credits = pics.map((x) => x.k).flat();
                             {i.kind === 'meat' && <> <span class="g">· 原料價，不是部位價</span></>}
                             {' '}<span class="g only-sm">· 批發 {price(i.price)} <span class="u">元/公斤</span></span>
                             {i.seasonLabel && <> <span class="g only-md">· 產季 {i.seasonLabel}</span></>}
-                            {i.retailPerCatty && <> <span class="g only-md">· 台中零售 {i.retailPerCatty} <span class="u">元/斤</span></span></>}
+                            {i.retailPerCatty && <> <span class="g only-md">· {retailName} {i.retailPerCatty} <span class="u">元/斤</span></span></>}
                             {i.indexable === false && <> <span class="g">· 交易量少</span></>}
                           </span>
                         </th>

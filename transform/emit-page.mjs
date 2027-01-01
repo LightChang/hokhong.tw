@@ -186,10 +186,12 @@ async function main() {
   const retailFiles = (await readdir(join(RAW, 'taichung-retail')).catch(() => [])).filter((f) => f.endsWith('.json.gz')).sort();
   const retailByCrop = new Map();
   let retailMarkets = 0;
+  let retailLastVisit = null;
   if (retailFiles.length) {
     // 合併所有抓取檔、留最近一年：來源 2026-12-31 改版後可能只給近兩個月（retail-rows.mjs）
     const rows = mergeRetail(await Promise.all(retailFiles.map((f) => loadGz(join(RAW, 'taichung-retail', f)))));
     retailMarkets = new Set(rows.map((r) => r['市場名稱'])).size;
+    retailLastVisit = rows.reduce((m, r) => (r['訪價日期'] > m ? r['訪價日期'] : m), '');
     const days = [...new Set(rows.map((r) => r['訪價日期']))].sort().slice(-30);
     const recent = rows.filter((r) => days.includes(r['訪價日期']));
     // 多個欄位對到同一作物（鳳梨 3 個品種、梨 3 種、寬皮柑 4 種）時，把所有欄位的訪價
@@ -976,7 +978,7 @@ async function main() {
   const aboutDoc = {
     builtAt: new Date().toISOString(), lastDate: last_date,
     retail: {
-      items: ratios.length, markets: retailMarkets, days: 30,
+      items: ratios.length, markets: retailMarkets, days: 30, lastVisit: retailLastVisit,
       ratioMin: ratios[0] ?? null, ratioMax: ratios.at(-1) ?? null,
       ratioMedian: ratios.length ? ratios[Math.floor(ratios.length / 2)].ratio : null,
       // 極端兩例各取兩個：一個「幾乎沒加價」、一個「接近三倍」，頁面用來說明倍數不可套用

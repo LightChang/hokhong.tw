@@ -10,7 +10,7 @@ import PageFoot from '../../components/PageFoot.astro';
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import MethodLink from '../../components/MethodLink.astro';
-import { seasonData, roc, price, changeWord, dirClass, compareWord } from '../../lib/pagedata.mjs';
+import { retailName, seasonData, roc, price, changeWord, dirClass, compareWord } from '../../lib/pagedata.mjs';
 
 export async function getStaticPaths() {
   const sd = await seasonData();
@@ -157,7 +157,7 @@ const credits = all.map((x) => x.slug);
                   <tr>
                     <th scope="col">品項</th>
                     <th scope="col" class="num hide-sm">批發 元/公斤</th>
-                    {hasRetail && <th scope="col" class="num hide-sm hide-md">台中零售 元/斤</th>}
+                    {hasRetail && <th scope="col" class="num hide-sm hide-md">{retailName} 元/斤</th>}
                     {isNext && <th scope="col" class="num hide-sm hide-md">往年 {m} 月 元/公斤</th>}
                     <th scope="col" class="num">跟常年同旬比</th>
                   </tr>
@@ -172,7 +172,7 @@ const credits = all.map((x) => x.slug);
                           {x.counties.length > 0 && <span class="g">產地 {x.counties.join('、')}</span>}
                           {x.now.date && x.now.date !== sd.lastDate && <> <span class="g">· {md(x.now.date)} 成交</span></>}
                           {' '}<span class="g only-sm">· 批發 {price(x.now.price)} <span class="u">元/公斤</span></span>
-                          {x.now.retail != null && <> <span class="g only-md">· 台中零售 {x.now.retail} <span class="u">元/斤</span></span></>}
+                          {x.now.retail != null && <> <span class="g only-md">· {retailName} {x.now.retail} <span class="u">元/斤</span></span></>}
                           {isNext && x.typical && <> <span class="g only-md">· 往年 {m} 月 {price(x.typical.price)} <span class="u">元/公斤</span></span></>}
                           {!x.indexable && <> <span class="g">· 交易量少</span></>}
                         </span>

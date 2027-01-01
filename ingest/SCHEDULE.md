@@ -48,6 +48,8 @@ Actions 每次都是全新的機器，所以資料放在 release：
 
 2026-10-22 起 `data.moa.gov.tw`、`amis.afa.gov.tw` 只讓台灣 IP 連，GitHub runner 一律連不上
 （`fetch failed`／`connect ETIMEDOUT`）。`run.mjs` 裡標 `moa: true` 的來源改由 **tw8**（台灣主機，站主的代抓 session）抓。
+2026-12-31 11:05 起 `taichung-retail` 改版：舊下載編號失效，新編號只回一份檔案清單，指向的
+`mkis.taichung.gov.tw` 在 DNS 查不到，所以沒有新資料。網域恢復後要先核對欄位，再請 tw8 改抓法。
 2026-12-09 起臺中市的 `newdatacenter.taichung.gov.tw`（`taichung-retail`，零售訪價）也擋境外，同樣改由 tw8 抓：
 
 1. tw8 每天台北 04:05 跑（約 4 分鐘），打包成 `moa-raw.tar.gz` 上傳到 `data-current`（覆蓋，跟 `current.tar.gz` 並存）。

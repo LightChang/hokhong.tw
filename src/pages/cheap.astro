@@ -7,7 +7,7 @@ import PageFoot from '../components/PageFoot.astro';
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import MethodLink from '../components/MethodLink.astro';
-import { cheapNow, latestTradedCrops, price, roc, tcLabel, dirClass, changeWord, cattyPrice, cropProfile, rankTag, seasonData } from '../lib/pagedata.mjs';
+import { retailName, cheapNow, latestTradedCrops, price, roc, tcLabel, dirClass, changeWord, cattyPrice, cropProfile, rankTag, seasonData } from '../lib/pagedata.mjs';
 
 const c = await cheapNow();
 const sd = await seasonData();
@@ -86,7 +86,7 @@ const credits = [...c.cheaper, ...c.pricier].map((x) => x.slug);
                       <th scope="col">品項</th>
                       <th scope="col" class="num hide-sm">批發價 {u}</th>
                       <th scope="col" class="num hide-sm hide-md">常年同旬 {u}</th>
-                      {hasRetail && <th scope="col" class="num hide-sm hide-md">台中零售 元/斤</th>}
+                      {hasRetail && <th scope="col" class="num hide-sm hide-md">{retailName} 元/斤</th>}
                       <th scope="col" class="num">跟常年同旬比</th>
                     </tr>
                   </thead>
@@ -102,7 +102,7 @@ const credits = [...c.cheaper, ...c.pricier].map((x) => x.slug);
                             {/* 窄螢幕收起的欄在這裡補回（only-sm／only-md） */}
                             <span class="g">{tcLabel(x.tcType)}</span> <span class="g only-sm">· 批發 {price(x.wholesale)} <span class="u">{u}</span></span>
                             {' '}<span class="g only-md">· 常年同旬 {price(x.baseline3y)} <span class="u">{u}</span></span>
-                            {cattyPrice(x.retail) && <> <span class="g only-md">· 台中零售 <span class="u">{cattyPrice(x.retail)}</span></span></>}
+                            {cattyPrice(x.retail) && <> <span class="g only-md">· {retailName} <span class="u">{cattyPrice(x.retail)}</span></span></>}
                           </span>
                         </th>
                         <td class="num tabular hide-sm">{price(x.wholesale)}</td>

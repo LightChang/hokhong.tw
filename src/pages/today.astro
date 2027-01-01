@@ -10,7 +10,7 @@ import PageFoot from '../components/PageFoot.astro';
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import MethodLink from '../components/MethodLink.astro';
-import { todayData, seasonData, listSource, marketDirectory, roc, price, changeWord, dirClass, crop, solidDayPrice, shortDate, buyerLine } from '../lib/pagedata.mjs';
+import { retailName, todayData, seasonData, listSource, marketDirectory, roc, price, changeWord, dirClass, crop, solidDayPrice, shortDate, buyerLine } from '../lib/pagedata.mjs';
 import { CATTY_KG, fmtNum } from '../lib/unit.mjs';
 import { searchKey, searchHints, SEARCH_NORM_JS } from '../lib/search.mjs';
 
@@ -154,7 +154,7 @@ const credits = [...pics.map((x) => x.k), ...t.groups.flatMap((g) => g.rows.map(
                 <tr>
                   <th scope="col">品項</th>
                   <th scope="col" class="num">{g.id === 'meat' ? '批發／產地價' : '今日批發價 元/公斤'}</th>
-                  {hasRetail && <th scope="col" class="num hide-sm hide-md">台中零售 元/斤</th>}
+                  {hasRetail && <th scope="col" class="num hide-sm hide-md">{retailName} 元/斤</th>}
                   <th scope="col" class="num hide-sm">跟常年同旬比</th>
                 </tr>
               </thead>
@@ -169,7 +169,7 @@ const credits = [...pics.map((x) => x.k), ...t.groups.flatMap((g) => g.rows.map(
                         {g.id === 'meat' && <span class="g">{r.kind}價</span>}
                         {r.date && r.date !== t.lastDate && <> <span class="g">· {md(r.date)} 成交</span></>}
                         {' '}<span class={`g only-sm ${dirClass(r.changePct)}`}>· 跟常年 <span class="u">{changeWord(r.changePct)}</span></span>
-                        {retailOf(r) != null && <> <span class="g only-md">· 台中零售{g.id === 'meat' ? ` ${r.retail.column}` : ''} {retailOf(r)} <span class="u">元/斤</span></span></>}
+                        {retailOf(r) != null && <> <span class="g only-md">· {retailName}{g.id === 'meat' ? ` ${r.retail.column}` : ''} {retailOf(r)} <span class="u">元/斤</span></span></>}
                       </span>
                     </th>
                     <td class="num tabular">{price(r.price)}{g.id === 'meat' && <span class="sub">{r.unit}</span>}</td>

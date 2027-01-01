@@ -7,7 +7,7 @@ import PageFoot from '../../components/PageFoot.astro';
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import MethodLink from '../../components/MethodLink.astro';
-import { meatIndex, roc, price, changeWord, dirClass, levelClass, levelText } from '../../lib/pagedata.mjs';
+import { retailName, meatIndex, roc, price, changeWord, dirClass, levelClass, levelText } from '../../lib/pagedata.mjs';
 
 // 為什麼要有這一頁：/meat/ 原本是 404（16 個肉蛋頁的網址都有這一段，砍掉網址就掉進 404），
 // 而且它們的麵包屑只能借 /crop/ 當上層，語意是錯的。
@@ -95,7 +95,7 @@ const credits = [...pics.map((x) => x.k), 'meat/goose'];
                         {' '}<span class="g only-sm">· {g.src} {price(m.price)} <span class="u">{m.unit}</span></span>
                         {m.refPrice != null && <> <span class="g only-md">· 常年同旬 {price(m.refPrice)} <span class="u">{m.unit}</span></span></>}
                         {/* 買菜的人付的是零售價，清單上就要看得到，不必點進去 */}
-                        {m.retail?.[0] && <> <span class="g">· 台中零售 {m.retail[0].column}</span> <span class="g">{m.retail[0].perCatty} <span class="u">元/斤</span></span></>}
+                        {m.retail?.[0] && <> <span class="g">· {retailName} {m.retail[0].column}</span> <span class="g">{m.retail[0].perCatty} <span class="u">元/斤</span></span></>}
                         {m.refYears < 3 && <> <span class="g">· 基準 {m.refYears} 年</span></>}
                       </span>
                     </th>
